@@ -7,3 +7,11 @@
 - Future phases: integrated progress tracking, AI-assisted curriculum sequencing, GENESIS research lab, authenticated MindFusion collaboration with consent and attribution. These are not shipped in this pilot.
 - Test: `node --test site/infinity/engine.test.js` from repository root.
 - Development branch intended for review; do not merge to production until the preview is manually tested.
+
+
+## V1.1 continuation
+- Topic coverage reserves relevant matches for each identified subject and labels potential cross-topic bridges. The fusion exercise asks learners to combine principles and identify evidence gaps; it is not a validated synthesis or AI-generated curriculum.
+- Explicit audio delivery evidence is separate from audio as a subject and conflicting/mixed metadata. “All formats · prefer audio” promotes relevant explicit audio records; “Explicit audio listings only” filters to those records. Actual playback remains on the provider.
+- Optional browser read-aloud speaks only the roadmap's catalog titles and descriptions, not the full provider lessons. Voice availability and quality depend on the device.
+- A manifest count mismatch is surfaced and actual scanned records are reported; existing catalog data and automatic harvesting remain unchanged.
+- Run both test suites: `node --test site/infinity/*.test.js`. Worker tests use local fixtures, including the actual NPTEL audio-course/lesson title pattern. Live preview and device audio require manual acceptance testing before production.
