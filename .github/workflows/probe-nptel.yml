@@ -1,0 +1,37 @@
+name: Probe NPTEL (one-time)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch NPTEL pages and look for data feeds
+        run: |
+          mkdir -p probe && cd probe
+          UA="Mozilla/5.0 (OBM-University catalog probe)"
+          for u in \
+            https://nptel.ac.in/courses \
+            https://nptel.ac.in/yt-courses \
+            https://nptel.ac.in/statistics \
+            https://archive.nptel.ac.in/course.html \
+            https://archive.nptel.ac.in/courses/106/106/106106182/ \
+            https://nptel.ac.in/courses/106106182 \
+            https://nptel.ac.in/sitemap.xml \
+            https://archive.nptel.ac.in/sitemap.xml \
+            https://nptel.ac.in/robots.txt \
+            https://nptel.ac.in/api/courses \
+            https://nptel.ac.in/Course.html \
+            "https://docs.google.com/spreadsheets/d/e/2PACX-1vSf5F-hequA4GYyUllatAD9yIze4B0Gk9FGz803SH9x-VBIV3JOI8JUA63xNonyNB1CY-oZwVDoDfAT/pub?output=csv" ; do
+            n=$(echo "$u" | sed 's#[^A-Za-z0-9]#_#g' | cut -c1-80)
+            code=$(curl -sL -m 60 -A "$UA" -o "$n.body" -w '%{http_code} %{size_download} %{content_type}' "$u")
+            echo "$u -> $code" | tee -a summary.txt
+            head -c 60000 "$n.body" > "$n.txt"; rm -f "$n.body"
+          done
+          # script/JSON references found in the main pages
+          grep -ohE '(src|href)="[^"]+\.(js|json)[^"]*"|https?://[^" ]+\.(json|csv)' *.txt | sort -u | head -80 | tee -a summary.txt
+      - name: Save results
+        run: |
+          git config user.name "probe"; git config user.email "probe@users.noreply.github.com"
+          git add probe && git commit -m "NPTEL probe results" && git push
