@@ -1,0 +1,22 @@
+name: Harvest free courses
+on:
+  workflow_dispatch:
+  schedule: [{cron: '17 6 * * 1'}]
+permissions: {contents: write}
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Run each harvester (one failing source does not stop the rest)
+        run: |
+          for h in tools/harvesters/*.py; do echo "== $h"; python "$h" || echo "FAILED $h"; done
+      - name: Merge, de-duplicate, validate, shard
+        run: python tools/build_catalog.py | tee $GITHUB_STEP_SUMMARY
+      - name: Commit new listings
+        run: |
+          git config user.name "obm-harvester"; git config user.email "harvester@users.noreply.github.com"
+          git add site/data
+          git diff --cached --quiet && echo "No new listings" || (git commit -m "Catalog update: new free courses" && git push)
