@@ -49,3 +49,9 @@ input,select{color-scheme:dark;accent-color:#cbd6e4}
 .donate-btn:hover{background:#203651;border-color:#cbd6e4;transform:translateY(-2px)}
 .support-fine{font-size:.78rem;color:var(--muted);margin-top:14px}
 @media(max-width:760px){.support-inner{grid-template-columns:1fr;gap:24px;padding-top:43px;padding-bottom:43px}.donate-grid{grid-template-columns:repeat(2,1fr)}}
+.thanks h1{font-size:clamp(2rem,5vw,3rem)}
+.thanks-lead{margin-top:16px;color:#c2d0e1;max-width:560px}
+.thanks-quote{margin-top:18px;font-family:Georgia,serif;font-style:italic;font-size:1.15rem;color:#d7e1ee}
+.join-form-wrap{margin-top:34px;padding-top:26px;border-top:1px solid var(--line);max-width:560px}
+.join-form-wrap h2{font-size:1.5rem;margin-bottom:8px}
+.join-form-wrap>p{color:#c2d0e1;margin-bottom:16px}
