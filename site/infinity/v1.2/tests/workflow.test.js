@@ -71,6 +71,21 @@ m=json.load(open('site/data/manifest.json'));f='site/data/'+m['shards'][0]['f'];
 `)});
  try{const before=e.head(),r=runJob(e);assert.equal(r.ok,false);assert.match(r.failedStep,/Verify/);assert.equal(e.head(),before)}finally{e.clean()}
 });
+
+test('builder exits 0 but silently replaces one of two shared-id records (same count): validator blocks, NOTHING is committed',{skip},()=>{
+ const e=make(w=>{const p=path.join(w,'tools','build_catalog.py');fs.writeFileSync(p,fs.readFileSync(p,'utf8')+`
+import json
+m=json.load(open('site/data/manifest.json'));seen={}
+for s in m['shards']+m['lessonShards']:
+    f='site/data/'+s['f'];rows=json.load(open(f))
+    for i,r in enumerate(rows):
+        k=r.get('id');u=r.get('url')
+        if k in seen and seen[k]!=u and u:
+            rows[i]=dict(r,id='synthetic-unique',url='https://example.invalid/x');json.dump(rows,open(f,'w'),separators=(',',':'));raise SystemExit(0)
+        seen.setdefault(k,u)
+`)});
+ try{const before=e.head(),r=runJob(e);assert.equal(r.ok,false);assert.match(r.failedStep,/Verify/);assert.match(r.log.at(-1).out,/missing or have a changed url/);assert.equal(e.head(),before)}finally{e.clean()}
+});
 test('index-only failure after a valid catalog: new record IS committed, stale revision/index are NOT',{skip},()=>{
  const e=make(w=>{fs.writeFileSync(path.join(w,'tools','build_infinity_index.py'),'import sys\nsys.exit(1)\n')});
  try{
