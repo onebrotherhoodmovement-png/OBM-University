@@ -50,59 +50,69 @@ function chunkText(text,max=180){
 }
 
 // ---- Speech controller (browser speechSynthesis; the synth is injectable for tests) ----
+// Design for reliability across Chrome, Android Chrome and iOS Safari:
+//  - Text is spoken one short chunk at a time, so there is no long utterance to stall.
+//  - "Pause" stops at the current chunk and "Resume" restarts that chunk. Native pause()/resume() is unreliable on Android and iOS,
+//    and the Chrome pause/resume "keep-alive" trick breaks other browsers, so neither is used.
+//  - A watchdog moves on if a chunk never reports completion (some browsers drop the end event).
+//  - speak() must be called from a tap or click; iOS Safari refuses to start speech otherwise.
+//  - If no voice is installed, the controller says so instead of failing silently.
 class SpeechController{
  constructor(opts={}){
   this.synth=opts.synth||(root.speechSynthesis||null);
   this.Utterance=opts.Utterance||root.SpeechSynthesisUtterance||null;
-  this.setTimer=opts.setInterval||(root.setInterval&&root.setInterval.bind(root));
-  this.clearTimer=opts.clearInterval||(root.clearInterval&&root.clearInterval.bind(root));
-  this.chunks=[];this.index=0;this.state='idle';this.rate=1;this.voice=null;this.lang=opts.lang||'en';this.onChange=opts.onChange||(()=>{});this.token=0;this.keepalive=null;
+  this.setTimeoutFn=opts.setTimeout||(root.setTimeout&&root.setTimeout.bind(root));
+  this.clearTimeoutFn=opts.clearTimeout||(root.clearTimeout&&root.clearTimeout.bind(root));
+  this.chunks=[];this.index=0;this.state='idle';this.rate=1;this.voice=null;this.lang=opts.lang||'en';this.onChange=opts.onChange||(()=>{});this.token=0;this.watchdog=null;this.error='';this.watchdogMs=opts.watchdogMs||12000;
  }
  get supported(){return !!(this.synth&&this.Utterance)}
- voices(){return this.synth?this.synth.getVoices():[]}
- // Voices load asynchronously in Chrome and Safari; wait briefly for them.
+ voices(){try{return this.synth?this.synth.getVoices()||[]:[]}catch{return []}}
+ // Voices load asynchronously (Chrome, Safari, Android). Resolves with the list, possibly empty.
  async ready(timeout=1500){
   if(!this.synth)return [];
   const v=this.voices();if(v.length)return v;
   return new Promise(res=>{let done=false;const finish=()=>{if(done)return;done=true;res(this.voices())};
    if(this.synth.addEventListener)this.synth.addEventListener('voiceschanged',finish,{once:true});
-   setTimeout(finish,timeout)})
+   if(this.setTimeoutFn)this.setTimeoutFn(finish,timeout);else finish()})
  }
  pickVoice(){
   const vs=this.voices();if(!vs.length)return null;
-  if(this.voice){const f=vs.find(v=>v.voiceURI===this.voice);if(f)return f}
+  if(this.voice){const f=vs.find(v=>v.voiceURI===this.voice);if(f)return f}       // a voice that disappeared falls back to the default below
   const pref=vs.filter(v=>(v.lang||'').toLowerCase().startsWith(this.lang));
-  return pref.find(v=>v.localService)||pref[0]||vs[0];
+  return pref.find(v=>v.localService)||pref[0]||vs.find(v=>v.default)||vs[0];
  }
- load(text,max){this.stop();this.chunks=chunkText(text,max);this.index=0;this.emit()}
- emit(){this.onChange({state:this.state,index:this.index,total:this.chunks.length,current:this.chunks[this.index]||''})}
+ load(text,max){this.cancelNative();this.chunks=chunkText(text,max);this.index=0;this.state='idle';this.error='';this.emit()}
+ emit(){this.onChange({state:this.state,index:this.index,total:this.chunks.length,current:this.chunks[this.index]||'',error:this.error})}
+ cancelNative(){this.token++;this.clearWatchdog();try{if(this.synth&&(this.synth.speaking||this.synth.pending||this.synth.paused))this.synth.cancel()}catch{}}
+ clearWatchdog(){if(this.watchdog!=null&&this.clearTimeoutFn){this.clearTimeoutFn(this.watchdog);this.watchdog=null}}
  speak(){
-  if(!this.supported)return false;
-  if(this.state==='paused'){this.synth.resume();this.state='playing';this.startKeepalive();this.emit();return true}
+  if(!this.supported){this.error='This browser cannot read text aloud. You can still read the plan on screen.';this.emit();return false}
   if(!this.chunks.length)return false;
   if(this.state==='playing')return true;
-  this.state='playing';this.token++;this.startKeepalive();this.next(this.token);this.emit();return true;
+  this.error='';this.state='playing';this.token++;this.next(this.token);this.emit();return true;     // also resumes from the current chunk after pause()
  }
  next(tok){
   if(tok!==this.token)return;
   if(this.index>=this.chunks.length){this.finish();return}
-  const u=new this.Utterance(this.chunks[this.index]);
+  let u;try{u=new this.Utterance(this.chunks[this.index])}catch(e){this.fail('Could not start speech: '+e.message);return}
   const v=this.pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang=this.lang;
   u.rate=this.rate;
   let advanced=false;
-  const go=()=>{if(advanced||tok!==this.token)return;advanced=true;this.index++;this.emit();this.next(tok)};
+  const go=()=>{if(advanced||tok!==this.token)return;advanced=true;this.clearWatchdog();this.index++;this.emit();this.next(tok)};
   u.onend=go;
-  u.onerror=e=>{if(tok!==this.token)return;if(e&&(e.error==='interrupted'||e.error==='canceled'))return;go()};
-  this.synth.speak(u);
+  u.onerror=e=>{if(tok!==this.token)return;const k=e&&e.error;if(k==='interrupted'||k==='canceled')return;
+   if(k==='not-allowed'||k==='audio-busy'||k==='audio-hardware'||k==='synthesis-unavailable'||k==='language-unavailable'||k==='voice-unavailable'){this.fail(k==='not-allowed'?'The browser blocked speech. Tap Play again.':'Speech is unavailable right now ('+k+').');return}
+   go()};
+  try{this.synth.speak(u)}catch(e){this.fail('Could not start speech: '+e.message);return}
+  this.clearWatchdog();if(this.setTimeoutFn)this.watchdog=this.setTimeoutFn(()=>{if(tok===this.token&&!advanced){try{this.synth.cancel()}catch{}go()}},Math.max(this.watchdogMs,this.chunks[this.index].length*120/this.rate));
  }
- // Chrome silently stops long speech after ~15s; a pause/resume nudge keeps it going.
- startKeepalive(){this.stopKeepalive();if(this.setTimer)this.keepalive=this.setTimer(()=>{if(this.state==='playing'&&this.synth.speaking&&!this.synth.paused){this.synth.pause();this.synth.resume()}},10000)}
- stopKeepalive(){if(this.keepalive!=null&&this.clearTimer){this.clearTimer(this.keepalive);this.keepalive=null}}
- pause(){if(this.state==='playing'){this.synth.pause();this.state='paused';this.stopKeepalive();this.emit()}}
- stop(){this.token++;this.stopKeepalive();if(this.synth&&(this.synth.speaking||this.synth.pending||this.synth.paused))this.synth.cancel();this.state='idle';this.index=0;this.emit()}
- skip(n){if(!this.chunks.length)return;const was=this.state;this.token++;if(this.synth)this.synth.cancel();this.index=Math.max(0,Math.min(this.chunks.length-1,this.index+n));if(was==='playing'||was==='paused'){this.state='playing';this.next(this.token)}this.emit()}
- setRate(r){this.rate=Math.max(.5,Math.min(2,r));if(this.state==='playing'){const i=this.index;this.token++;this.synth.cancel();this.index=i;this.next(this.token)}}
- finish(){this.stopKeepalive();this.state='idle';this.index=0;this.emit()}
+ fail(msg){this.cancelNative();this.state='idle';this.error=msg;this.emit()}
+ pause(){if(this.state==='playing'){this.cancelNative();this.state='paused';this.emit()}}
+ stop(){this.cancelNative();this.state='idle';this.index=0;this.error='';this.emit()}
+ skip(n){if(!this.chunks.length)return;const was=this.state;this.cancelNative();this.index=Math.max(0,Math.min(this.chunks.length-1,this.index+n));if(was==='playing'){this.state='playing';this.next(++this.token)}this.emit()}
+ setRate(r){this.rate=Math.max(.5,Math.min(2,r));if(this.state==='playing'){this.cancelNative();this.next(++this.token)}}
+ setVoice(uri){this.voice=uri||null;if(this.state==='playing'){this.cancelNative();this.next(++this.token)}}
+ finish(){this.clearWatchdog();this.state='idle';this.index=0;this.emit()}
 }
 
 // ---- Concept extraction from a supplied transcript ----

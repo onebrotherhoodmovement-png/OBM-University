@@ -40,3 +40,18 @@
 .kf-saved{display:flex;gap:10px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 8px;background:#0f2038}
 @media (max-width:760px){.kf-modes{grid-template-columns:1fr}.kf-map-wrap{grid-template-columns:1fr}.fusion-controls{grid-template-columns:1fr}.kf-tabs button{padding:9px 10px;font-size:.9rem}.kf-item{padding:12px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.kf-cost{border-top:1px solid var(--line);margin:8px 0 4px;padding-top:8px}.kf-cost p{margin:4px 0}
+.kf-free{background:#173b2a;border-color:#4ea37a;color:#c4f0d8}.kf-unk{background:#2d2d1d;border-color:#a89a43;color:#f0e6a2}
+.kf-cost-badge-free{background:#173b2a;border-color:#4ea37a;color:#c4f0d8}.kf-cost-badge-paid{background:#3b2a1a;border-color:#d39a5a;color:#ffd9ae}.kf-cost-badge-mixed{background:#33321a;border-color:#a89a43;color:#f0e6a2}.kf-cost-badge-unknown{background:#2d2d1d;border-color:#8a8aa8;color:#e0e0f0}.kf-cost-badge-none{background:#223b57;border-color:#6e86a6;color:#d9e3ef}
+.kf-check{display:flex!important;gap:10px;align-items:flex-start;margin:6px 0 12px;font-weight:400!important;font-size:.88rem!important;color:var(--muted)!important}.kf-check input{margin-top:4px;width:auto}
+/* Phones: the map keeps its proportions but labels are enlarged, and the text outline comes first so nothing depends on reading tiny labels. */
+@media (max-width:560px){
+ .kf-map-wrap{display:flex;flex-direction:column-reverse;gap:14px}
+ .kfm{min-height:380px}
+ .kfm-node text{font-size:17px;stroke-width:4px}.kfm-concept text{font-size:15px}.kfm-goal text{font-size:18px}
+ .kfm-node circle{stroke-width:2.5}
+ .kf-outline summary{padding:8px 0;min-height:44px}
+ .kf-tabs button{min-height:44px}
+ .button{min-height:44px}
+}

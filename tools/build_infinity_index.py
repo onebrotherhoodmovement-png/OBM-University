@@ -1,52 +1,84 @@
 #!/usr/bin/env python3
-"""Build site/data/infinity-index.json for OBM INFINITY V1.2.
+"""Build the OBM INFINITY V1.2.1 catalog revision and search index.
 
-A small Bloom filter per catalog file records which lowercase ASCII words appear in the titles and descriptions of that
-file's listings. The INFINITY search worker uses it to skip files that cannot contain any search term.
+Writes two files into site/data:
+  catalog-revision.json  SHA-256 of the manifest, the templates file and every catalog shard, plus a combined revision hash.
+  infinity-index.json    Optional per-shard Bloom filters, bound to that revision.
 
-Safety properties:
-  * Bloom filters have no false negatives, so a skipped file never holds a match.
-  * The index stores the catalog fingerprint (file names + record counts + templates file name). The worker ignores the
-    index whenever it does not equal the live manifest's fingerprint and scans every file instead.
-  * The hash functions here must stay identical to fnv()/bloomHas() in site/infinity/v1.2/kf-search.js.
+Why content hashes: file names and record counts do not change when a listing is edited in place, so a count-based fingerprint
+can leave a stale index in service. The browser recomputes the SHA-256 of every file it reads and compares it with this file.
+Anything that does not match is treated as "catalog changed": the index and cached results are discarded and the search uses
+the real catalog content.
 
-Run after tools/build_catalog.py:   python tools/build_infinity_index.py
-Optional arguments: --data DIR (default site/data)
+Usage:
+  python tools/build_infinity_index.py            # rebuild both files (atomic; safe to re-run)
+  python tools/build_infinity_index.py --check    # exit 1 if either file is missing or out of date (use in CI or after harvest)
+  python tools/build_infinity_index.py --data DIR
+
+The Bloom hash functions must stay identical to fnv()/bloomHas() in site/infinity/v1.2/kf-search.js.
 """
-import argparse, base64, datetime, json, math, os, re, sys
+import argparse, base64, datetime, hashlib, json, os, re, sys
 
-K = 5          # hash functions
+K = 5
 BITS_PER_TOKEN = 12
 MIN_BITS = 8192
 TOKEN = re.compile(r'[a-z0-9]+')
+FORMAT = 2
 
-def fnv(token: str, basis: int) -> int:
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+def fnv(token, basis):
     h = basis & 0xFFFFFFFF
     for ch in token.encode('ascii'):
         h ^= ch
         h = (h * 16777619) & 0xFFFFFFFF
     return h
 
-def positions(token: str, m: int):
+def positions(token, m):
     h1 = fnv(token, 0x811C9DC5)
     h2 = fnv(token, 0x9747B28C) | 1
     mask = m - 1
     return [((h1 + i * h2) & 0xFFFFFFFF) & mask for i in range(K)]
 
-def fingerprint(manifest: dict) -> str:
-    files = list(manifest.get('shards', [])) + list(manifest.get('lessonShards', []))
-    return '|'.join(f"{s['f']}:{s['n']}" for s in files) + '#' + manifest.get('templates', '')
+def catalog_files(manifest):
+    return [s['f'] for s in manifest.get('shards', [])] + [s['f'] for s in manifest.get('lessonShards', [])]
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--data', default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'site', 'data'))
-    args = ap.parse_args()
-    data = args.data
-    manifest = json.load(open(os.path.join(data, 'manifest.json'), encoding='utf-8'))
-    out = {'format': 1, 'fingerprint': fingerprint(manifest), 'k': K,
-           'generated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'shards': {}}
-    total = 0
-    for s in list(manifest.get('shards', [])) + list(manifest.get('lessonShards', [])):
+def combined(manifest_sha, templates_name, files):
+    """Canonical string; kf-search.js recomputes it the same way."""
+    lines = ['manifest.json:' + manifest_sha, templates_name + ':' + files[templates_name]['sha256']]
+    for name in files:
+        if name != templates_name:
+            lines.append(name + ':' + files[name]['sha256'])
+    return hashlib.sha256(('\n'.join(lines) + '\n').encode('utf-8')).hexdigest()
+
+def compute_revision(data):
+    manifest_path = os.path.join(data, 'manifest.json')
+    manifest = json.load(open(manifest_path, encoding='utf-8'))
+    tname = manifest['templates']
+    names = [tname] + catalog_files(manifest)
+    counts = {s['f']: s['n'] for s in manifest.get('shards', []) + manifest.get('lessonShards', [])}
+    files = {}
+    for n in names:
+        p = os.path.join(data, n)
+        entry = {'sha256': sha256_file(p), 'bytes': os.path.getsize(p)}
+        if n in counts:
+            entry['n'] = counts[n]
+        files[n] = entry
+    msha = sha256_file(manifest_path)
+    return manifest, {
+        'format': FORMAT, 'algorithm': 'sha256',
+        'manifest': {'sha256': msha}, 'templates': tname, 'files': files,
+        'revision': combined(msha, tname, files),
+    }
+
+def build_index(data, manifest, revision):
+    out = {'format': FORMAT, 'revision': revision['revision'], 'k': K, 'shards': {}}
+    for s in manifest.get('shards', []) + manifest.get('lessonShards', []):
         rows = json.load(open(os.path.join(data, s['f']), encoding='utf-8'))
         if len(rows) != s['n']:
             sys.exit(f"refusing: {s['f']} has {len(rows)} rows but manifest says {s['n']}")
@@ -62,10 +94,40 @@ def main():
             for p in positions(t, m):
                 bits[p >> 3] |= 1 << (p & 7)
         out['shards'][s['f']] = {'n': s['n'], 'm': m, 'k': K, 'b': base64.b64encode(bytes(bits)).decode('ascii')}
-        total += len(bits)
-    path = os.path.join(data, 'infinity-index.json')
-    json.dump(out, open(path, 'w', encoding='utf-8'), separators=(',', ':'))
-    print(f"infinity-index.json: {len(out['shards'])} files, {total/1024:.0f} KB of filters, {os.path.getsize(path)/1024:.0f} KB on disk")
+    return out
+
+def write_atomic(path, obj):
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, separators=(',', ':'))
+    os.replace(tmp, path)
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--data', default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'site', 'data'))
+    ap.add_argument('--check', action='store_true')
+    args = ap.parse_args()
+    data = args.data
+    rev_path, idx_path = os.path.join(data, 'catalog-revision.json'), os.path.join(data, 'infinity-index.json')
+    manifest, revision = compute_revision(data)
+    if args.check:
+        try:
+            on_disk = json.load(open(rev_path, encoding='utf-8'))
+            idx = json.load(open(idx_path, encoding='utf-8'))
+        except (OSError, ValueError) as e:
+            print('CHECK FAILED: missing or unreadable file:', e); sys.exit(1)
+        ok = on_disk.get('revision') == revision['revision'] and on_disk.get('files') == revision['files'] and idx.get('revision') == revision['revision']
+        print('CHECK', 'OK' if ok else 'FAILED: revision/index do not match the current catalog content', revision['revision'][:16])
+        sys.exit(0 if ok else 1)
+    # Remove stale outputs first so a failure can never leave an old revision beside new data.
+    for p in (rev_path, idx_path):
+        if os.path.exists(p):
+            os.remove(p)
+    idx = build_index(data, manifest, revision)
+    revision['generated'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    write_atomic(idx_path, idx)
+    write_atomic(rev_path, revision)
+    print(f"catalog revision {revision['revision'][:16]}…  files hashed: {len(revision['files'])}; index {os.path.getsize(idx_path)/1024:.0f} KB")
 
 if __name__ == '__main__':
     main()

@@ -1,39 +1,45 @@
-# Test results
+# Test results — V1.2.1
 
-Run on the local branch `infinity-v1.2-dev`, Node 22, Chrome (headless) via Playwright, against the real 188,631-record catalog.
+Run on local branch `infinity-v1.2-dev`, Node 22, headless Chrome via Playwright, against the real 188,631-record catalog. **No physical devices.**
 
-## Automated
+## Automated results
 | Suite | Result |
 |---|---|
-| V1.1 `node --test site/infinity/*.test.js` | **13 / 13 pass** (same as baseline) |
-| V1.2 `node --test site/infinity/v1.2/tests/*.test.js` | **46 / 46 pass** |
-| V1.2 browser checks `tests/ui_check.py` (desktop 1280×900 and mobile 390×844) | **56 / 56 pass** |
+| V1.1 `node --test site/infinity/*.test.js` | **13 / 13 pass** (unchanged from baseline) |
+| V1.2.1 `node --test site/infinity/v1.2/tests/*.test.js` | **67 / 67 pass** |
+| V1.2.1 browser checks `tests/ui_check.py` (desktop 1280×900, phone 390×844, resilience) | **97 / 97 pass** |
+| `python tools/build_infinity_index.py --check` | OK (revision `d53b1cd54d226fe9…`) |
 | V1.1 files vs recorded SHA-256 | **identical** |
-| Production files (`harvest.yml`, home page, thank-you page, V1.1 files) vs `main` | **identical** |
+| Home page, donation and thank-you pages, V1.1 page/engine/worker, all catalog shards, templates, manifest vs `main` | **identical** |
+| Only existing file changed | `.github/workflows/harvest.yml` (+5 lines: index rebuild step) |
 
-### What the V1.2 node tests prove
-- Taxonomy: unique ids, valid relationships, valid prerequisites, every school exists in the manifest.
-- DeepFusion: the brief's water example includes chemistry, physics, environment, mechanical engineering, materials and trades in both the plan and the searched fields; every field has a reason; deterministic; unknown goals fall back to exact words.
-- **Search correctness on the full catalog (5 goals):** the text and row prefilters never reject a record V1.1's ranker accepts; the index never skips a file that holds an accepted record; the Python-built index is read correctly by JavaScript; a stale index is ignored.
-- **Worker equals brute force:** for two goals the worker's top 18 results are identical to scanning every record with V1.1's `rank`/`collect`/`select`, with the index on and off.
-- Failure handling: a missing catalog file fails the whole search with no partial result; row-count mismatches are reported; a missing index is not an error.
-- Roadmap stages, hours (never invented), prerequisites, explanations, video never labelled audio.
-- Map: deterministic, in bounds, no overlapping fields, escaped text, keyboard attributes.
-- Audio: chunking loses no words, VTT/SRT parsing, key terms, controller order/pause/stop/error handling with a simulated speech engine.
-- Discovery: all six water disciplines, tiers present, zero "validated", experiments never invite drinking, no invented links, honest fallback for unknown problems.
-- Registry: MindFusion and GENESIS planned and non-functional.
+Total automated: 80 Node tests + 97 browser checks.
 
-### What the browser checks cover (desktop and mobile)
-Page is noindex; planned modules labelled; search completes over all 188,631 records; Discovery shows safety, tiers, evidence needed and the no-validation notice; roadmap items show source, prerequisite and reason; links are https with `noopener`; map branch opens from the keyboard and keeps focus; transcript analysis works; tab arrow keys; save, export (`kf-plan-v1`), reload persistence; V1.1 storage untouched; repeat search served from cache; no horizontal overflow; no console or page errors; the V1.1 page still generates a roadmap and stays indexable.
+## New regression coverage (by audit priority)
+**1. Index and cache (`integrity.test.js`, 14 tests)**
+- Audit scenario: one title replaced in a shard, same record count, same file names. Default mode finds it; the mismatching file is named; revision, index and cache are not trusted.
+- Fast mode: a changed file that gets read restarts the search without the index and still finds the edit.
+- Missing revision file; revision for a different manifest; tampered revision; index built for another revision; old count-based index format; same-size edit to `templates.json` — each is rejected and the search stays correct.
+- Cache key changes with the revision; `loadSignature` returns no signature (so nothing is cached) for an edited manifest or a missing revision.
+- `build_infinity_index.py --check` passes on current data, **fails after a same-count edit**, and passes again after a rebuild; after a rebuild Fast mode finds the edited title.
+- Dropped downloads are retried; a persistent failure returns an error with no partial result.
+- Also in `search.test.js`/`worker.test.js` on the full catalog: prefilters and Bloom index never drop an accepted record; the worker's top results equal a brute-force V1.1 scan.
+- Simulated harvest step (shell commands on a copy of the data): after an in-place edit the step brings the revision back in sync; with a corrupt shard it removes the stale files.
 
-## Performance (Node, this workspace, full catalog)
-| Goal | V1.1 method | V1.2 plain scan | V1.2 worker |
-|---|---|---|---|
-| Clean water without electricity | about 2.1 s | about 21.9 s | about 6.9 s |
-| Solar-powered home | about 2.8 s | about 22.9 s | about 8.0 s |
-| Nonviolence and community conflict | about 2.9 s | about 20.1 s | about 4.9 s |
+**2. Certificates (`credentials.test.js`, 4 tests):** all 3,612 catalog templates get a label that never says "free" unless `credentialCost` is `free`, never says "confirmed" unless OBM verified the course page, and describes paid, mixed, varies, unknown, none and missing values correctly; policy links must be https; export carries cost data. Browser checks confirm every roadmap item shows learning cost, certificate status and verification.
 
-V1.2 is roughly 3× faster than a plain scan of the same query but slower than V1.1, because it searches many more fields (see KNOWN-LIMITATIONS 1–2). Rare-term searches are fast (for example "beekeeping": 1 of 38 files, under 0.1 s). Repeat searches come from the cache.
+**3. Audio (`modules.test.js`, simulated speech engine):** order and progress; pause stops at the sentence and play resumes from it; stale utterances cannot advance the queue; skip and speed; voice choice and fallback when a voice disappears; no voices installed; blocked/unavailable speech shows a message; a missing end event is skipped by the watchdog; unsupported browser; transcript parsing and local analysis. Browser checks confirm narration is labeled separately from audio lessons and that starting speech never fails silently. **Real audio output was not heard.**
 
-## Manual review (screenshots)
-Desktop and mobile layouts of Discovery, Roadmap, Map and Audio were inspected. The knowledge map was decluttered after the first review (strongest 12 links only). Not covered: real phones, Safari, Firefox, screen-reader use, and listening to real speech output. See KNOWN-LIMITATIONS 7 and 12.
+**4. Mobile (browser, emulated 390×844 touch viewport):** cancel re-enables the form in under 1 second and leaves no results, also on a throttled 6 Mbit/s link; progress counts files and MB; a dropped download is retried and the search completes; a persistent failure shows an error and no partial plan; one map branch at a time; no horizontal overflow.
+
+**5. Saved plans (browser):** non-default level, format and size are saved; after a reload and after changing every control, Open restores goal, level, format, size and mode, shows the saved plan without searching, states its settings, and offers "Update with current catalog"; corrupt or hostile saved entries are dropped and cannot inject markup; export contains settings, catalog revision and cost data and is valid JSON; V1.1 storage key untouched.
+
+## Measurements (Node, this workspace, full catalog)
+| Goal | V1.1 method | V1.2.1 worker (verifies all 38 files + templates) |
+|---|---|---|
+| Clean water without electricity | about 2.1 s | about 7–8.5 s, 72 MB read and SHA-256 checked |
+| Solar-powered home | about 2.8 s | about 8.5 s |
+Peak memory: about 190 MB for both one-at-a-time and four-at-a-time reads; no reduction was demonstrated.
+
+## Not tested
+Physical Android and iOS devices; Safari, Firefox, Edge; real speech output; screen readers; a full uncached search on a slow real connection; a real GitHub Actions run of the harvest step; a Netlify deployment. See `DEVICE-TEST-CHECKLIST.md` and `KNOWN-LIMITATIONS.md`.

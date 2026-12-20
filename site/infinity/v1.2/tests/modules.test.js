@@ -72,20 +72,42 @@ test('audio: key phrases come from the supplied text only',()=>{
 test('audio: transcripts are offered only from an https provider-supplied field',()=>{
  assert.equal(AUD.transcriptOffer({title:'x'}),null);assert.equal(AUD.transcriptOffer({transcriptUrl:'http://a.org/t'}),null);assert.ok(AUD.transcriptOffer({transcriptUrl:'https://a.org/t'}));
 });
-function fakeSynth(){const s={spoken:[],speaking:false,paused:false,pending:false,cancelled:0,voices:[],getVoices(){return this.voices},speak(u){this.spoken.push(u);this.speaking=true;this.last=u},cancel(){this.cancelled++;this.speaking=false},pause(){this.paused=true},resume(){this.paused=false},addEventListener(){}};return s}
+function fakeSynth(){const s={spoken:[],speaking:false,paused:false,pending:false,cancelled:0,voices:[],getVoices(){return this.voices},speak(u){this.spoken.push(u);this.speaking=true;this.last=u},cancel(){this.cancelled++;this.speaking=false},addEventListener(){}};return s}
 class FakeU{constructor(t){this.text=t}}
-test('audio: SpeechController reads chunks in order, reports progress, pauses, stops',()=>{
- const synth=fakeSynth(),events=[];const c=new AUD.SpeechController({synth,Utterance:FakeU,onChange:e=>events.push(e),setInterval:()=>1,clearInterval:()=>{}});
+const mk=(synth,extra={})=>new AUD.SpeechController({synth,Utterance:FakeU,setTimeout:()=>1,clearTimeout:()=>{},...extra});
+test('audio: controller reads chunks in order and reports progress',()=>{
+ const synth=fakeSynth(),events=[];const c=mk(synth,{onChange:e=>events.push(e)});
  c.load('One. Two. Three.',5);assert.equal(c.chunks.length,3);assert.ok(c.speak());assert.equal(synth.spoken[0].text,'One.');
- synth.last.onend();assert.equal(synth.spoken[1].text,'Two.');c.pause();assert.equal(c.state,'paused');assert.ok(synth.paused);c.speak();assert.equal(c.state,'playing');
- synth.last.onend();synth.last.onend();assert.equal(c.state,'idle');assert.equal(synth.spoken.length,3);
- c.load('A. B.',2);c.speak();c.stop();assert.equal(c.state,'idle');
+ synth.last.onend();assert.equal(synth.spoken[1].text,'Two.');synth.last.onend();synth.last.onend();assert.equal(c.state,'idle');assert.equal(synth.spoken.length,3);assert.equal(events.at(-1).state,'idle');
 });
-test('audio: speech errors skip the chunk instead of stalling; interrupt errors do not',()=>{
- const synth=fakeSynth();const c=new AUD.SpeechController({synth,Utterance:FakeU,setInterval:()=>1,clearInterval:()=>{}});c.load('One. Two.',5);c.speak();
- synth.last.onerror({error:'synthesis-failed'});assert.equal(synth.spoken.length,2);const n=synth.spoken.length;synth.last.onerror({error:'interrupted'});assert.equal(synth.spoken.length,n);
+test('audio: pause stops at the current sentence and play resumes from it (no native pause needed)',()=>{
+ const synth=fakeSynth();const c=mk(synth);c.load('One. Two. Three.',5);c.speak();synth.last.onend();assert.equal(c.index,1);
+ c.pause();assert.equal(c.state,'paused');assert.ok(synth.cancelled>=1);const spokenBefore=synth.spoken.length;
+ c.speak();assert.equal(c.state,'playing');assert.equal(synth.spoken.length,spokenBefore+1);assert.equal(synth.last.text,'Two.');
+ const stale=synth.spoken[spokenBefore-1];stale.onend();assert.equal(synth.spoken.length,spokenBefore+1,'an old utterance must not advance the queue');
+ c.stop();assert.equal(c.state,'idle');assert.equal(c.index,0);
 });
-test('audio: unsupported browser is reported, not thrown',()=>{const c=new AUD.SpeechController({synth:null,Utterance:null});assert.equal(c.supported,false);c.load('x');assert.equal(c.speak(),false)});
+test('audio: skip and speed change keep reading from the right place',()=>{
+ const synth=fakeSynth();const c=mk(synth);c.load('A one. B two. C three.',7);c.speak();c.skip(1);assert.equal(synth.last.text,'B two.');c.setRate(1.5);assert.equal(synth.last.text,'B two.');assert.equal(synth.last.rate,1.5);c.skip(-5);assert.equal(c.index,0);
+});
+test('audio: voice selection, fallback when the chosen voice disappears, and language preference',()=>{
+ const synth=fakeSynth();synth.voices=[{voiceURI:'fr',lang:'fr-FR',name:'F',localService:true},{voiceURI:'en-net',lang:'en-US',name:'N',localService:false},{voiceURI:'en-loc',lang:'en-GB',name:'L',localService:true}];
+ const c=mk(synth);c.load('Hello there.');c.speak();assert.equal(synth.last.voice.voiceURI,'en-loc','prefers a local English voice');
+ c.stop();c.load('Hello there.');c.setVoice('en-net');c.speak();assert.equal(synth.last.voice.voiceURI,'en-net');
+ c.stop();c.load('Hello there.');c.setVoice('gone');c.speak();assert.equal(synth.last.voice.voiceURI,'en-loc','missing voice falls back, no crash');
+});
+test('audio: no voices installed still tries the system default and does not throw',()=>{const synth=fakeSynth();const c=mk(synth);c.load('Hi there.');assert.doesNotThrow(()=>c.speak());assert.equal(synth.last.voice,undefined);assert.equal(synth.last.lang,'en')});
+test('audio: blocked or unavailable speech is reported to the user and stops cleanly',()=>{
+ const synth=fakeSynth(),evs=[];const c=mk(synth,{onChange:e=>evs.push(e)});c.load('One. Two.',5);c.speak();synth.last.onerror({error:'not-allowed'});
+ assert.equal(c.state,'idle');assert.match(evs.at(-1).error,/blocked speech/);
+ c.load('One. Two.',5);c.speak();synth.last.onerror({error:'synthesis-failed'});assert.equal(synth.spoken.at(-1).text,'Two.','a failed sentence is skipped');
+ const n=synth.spoken.length;synth.last.onerror({error:'interrupted'});assert.equal(synth.spoken.length,n);
+});
+test('audio: a sentence whose end event never fires is skipped by the watchdog',()=>{
+ const synth=fakeSynth();let fire;const c=mk(synth,{setTimeout:fn=>{fire=fn;return 7}});c.load('One. Two.',5);c.speak();assert.equal(synth.spoken.length,1);fire();assert.equal(synth.spoken.length,2);assert.equal(synth.spoken[1].text,'Two.');
+});
+test('audio: unsupported browser is reported, not thrown',()=>{const evs=[];const c=new AUD.SpeechController({synth:null,Utterance:null,onChange:e=>evs.push(e)});assert.equal(c.supported,false);c.load('x');assert.equal(c.speak(),false);assert.match(evs.at(-1).error,/cannot read text aloud/)});
+test('audio: ready() resolves with an empty list when the browser never reports voices',async()=>{const synth=fakeSynth();const c=mk(synth,{setTimeout:fn=>{fn();return 1}});assert.deepEqual(await c.ready(5),[])});
 // ---- Discovery ----
 test('discovery: brief water example lists all six disciplines, separates evidence tiers, claims no validation',()=>{
  const plan=DF.analyze(WATER),d=DISC.explore(WATER,plan),names=d.disciplines.map(x=>x.name).join('|');

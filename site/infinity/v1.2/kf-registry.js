@@ -10,11 +10,14 @@ const modules={
 };
 // Versioned export so a future module can consume today’s plans without changing them.
 const PLAN_SCHEMA='kf-plan-v1';
-function exportPlan({goal,level,plan,roadmap,discovery,generatedAt}){
- return {schema:PLAN_SCHEMA,generator:'OBM INFINITY KnowledgeFusion V1.2',generatedAt:generatedAt||new Date().toISOString(),goal,level,
+function exportPlan({goal,mode,level,format,limit,fast,plan,roadmap,discovery,catalogRevision,generatedAt}){
+ return {schema:PLAN_SCHEMA,generator:'OBM INFINITY KnowledgeFusion V1.2.1',generatedAt:generatedAt||new Date().toISOString(),goal,
+  settings:{mode:mode||null,level:level||null,format:format||null,roadmapSize:limit==null?null:limit,fastMode:!!fast},
+  catalogRevision:catalogRevision||null,
   disciplines:plan.disciplines.map(d=>({id:d.id,name:d.name,role:d.role,reason:d.reason})),
   constraints:plan.constraints.map(c=>c.id),
-  roadmap:roadmap?roadmap.stages.map(s=>({stage:s.id,items:s.items.map(i=>({title:i.title,provider:i.provider,url:i.url,time:i.time,why:i.explanation}))})):[],
+  roadmap:roadmap?roadmap.stages.map(s=>({stage:s.id,items:s.items.map(i=>({title:i.title,provider:i.provider,url:i.url,time:i.time,why:i.explanation,
+   cost:i.cost?{learning:i.cost.learning,certificate:i.cost.label,certificateCost:i.cost.credentialCost,providerWording:i.cost.credentialText,verification:i.cost.verificationLabel}:null}))})):[],
   discovery:discovery?{problem:discovery.problem,questions:discovery.questions,ideas:discovery.solutions.map(s=>({idea:s.idea,tier:s.tier})),evidenceNeeded:discovery.evidenceGaps.map(e=>e.needed)}:null,
   notice:'Educational plan. Not validated by OBM. Verify before acting.'};
 }

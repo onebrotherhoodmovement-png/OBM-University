@@ -15,6 +15,11 @@ jobs:
           for h in tools/harvesters/*.py; do echo "== $h"; python "$h" || echo "FAILED $h"; done
       - name: Merge, de-duplicate, validate, shard
         run: python tools/build_catalog.py | tee $GITHUB_STEP_SUMMARY
+      - name: Rebuild INFINITY catalog revision and search index
+        # Never blocks harvesting. If it fails, the stale files are deleted so the site falls back to reading the real catalog.
+        run: |
+          python tools/build_infinity_index.py && python tools/build_infinity_index.py --check || {
+            echo "INFINITY index step failed; removing stale revision files"; rm -f site/data/catalog-revision.json site/data/infinity-index.json; }
       - name: Commit new listings
         run: |
           git config user.name "obm-harvester"; git config user.email "harvester@users.noreply.github.com"

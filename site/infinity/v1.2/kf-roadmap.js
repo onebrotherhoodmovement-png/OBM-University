@@ -4,6 +4,7 @@
    Time is only ever taken from what the catalog states; nothing is estimated. */
 (function(root){'use strict';
 const KF=root.KF=root.KF||{};
+const Cred=typeof require==='function'?require('./kf-credentials.js'):KF.credentials;
 const STAGES=[
  {id:'foundations',name:'Foundations',blurb:'Core ideas and vocabulary. Start here if the field is new to you.'},
  {id:'intermediate',name:'Intermediate knowledge',blurb:'Builds on the basics with methods and deeper concepts.'},
@@ -83,7 +84,7 @@ function build(plan,records,opts={}){
   byId[stage].items.push({title:rec.title,provider:rec.provider,url:rec.url,school:rec.school,type:rec.resourceType,time:rec.time||null,hours,
    stageWhy:why,explanation:explain(rec,ctx),prerequisite:prereqFor(stage,rec,ctx),fields:(rec.coverage||[]).map(i=>facetLabels[i]).filter(Boolean),
    audio:rec.audio?{kind:rec.media&&rec.media.kind||'audio',reason:rec.media&&rec.media.reason||''}:(rec.media&&rec.media.kind==='mixed'?{kind:'mixed',reason:rec.media.reason}:null),
-   verification:rec.verification||'',score:rec.score,
+   verification:rec.verification||'',cost:Cred.describe(rec),score:rec.score,
    transcriptUrl:rec.transcriptUrl||null,source:rec.source||rec.url||null});
   if(hours!=null){byId[stage].hours+=hours;byId[stage].counted++}
  }

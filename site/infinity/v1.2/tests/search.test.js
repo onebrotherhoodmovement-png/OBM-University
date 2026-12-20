@@ -22,8 +22,8 @@ test('prefilters never drop a record the V1.1 ranker would accept (real catalog,
   assert.ok(accepted>0,'sanity: query '+g+' should match something');
  }
 });
-test('Bloom shard index: never skips a shard that has an accepted record; fingerprint matches manifest',()=>{
- const d=S.decodeIndex(readJson('infinity-index.json'),manifest);assert.ok(d.index,d.reason);
+test('Bloom shard index: never skips a shard that has an accepted record',()=>{
+ const d=S.decodeIndex(readJson('infinity-index.json'),readJson('catalog-revision.json'));assert.ok(d.index,d.reason);
  for(const g of QUERIES){
   const q=DF.analyze(g).q,m=S.buildMatcher(q);
   for(const s of files){
@@ -34,19 +34,15 @@ test('Bloom shard index: never skips a shard that has an accepted record; finger
  }
 });
 test('Bloom filter built by Python is read identically by JS (all tokens of sampled rows present)',()=>{
- const d=S.decodeIndex(readJson('infinity-index.json'),manifest);let n=0;
+ const d=S.decodeIndex(readJson('infinity-index.json'),readJson('catalog-revision.json'));let n=0;
  for(const s of [manifest.shards[0],manifest.lessonShards[3],manifest.lessonShards[20]]){
   const sh=d.index.shards[s.f];
   for(const r of JSON.parse(raw(s.f)).slice(0,2000))for(const t of ((r.title||'')+' '+(r.desc||'')).toLowerCase().match(/[a-z0-9]+/g)||[]){n++;assert.ok(S.bloomHas(sh.bytes,sh.m,sh.k,t),t)}
  }
  assert.ok(n>10000);
 });
-test('index is ignored when the catalog changed (stale fingerprint)',()=>{
- const idx=readJson('infinity-index.json');const changed={...manifest,shards:manifest.shards.map((s,i)=>i===0?{...s,n:s.n+1}:s)};
- const d=S.decodeIndex(idx,changed);assert.equal(d.index,null);assert.match(d.reason,/does not match/);
-});
 test('non-ASCII search terms are never skipped by the ASCII index',()=>{
- const d=S.decodeIndex(readJson('infinity-index.json'),manifest),m=S.buildMatcher({original:['café'],related:[],facets:[],recognized:[]});
+ const d=S.decodeIndex(readJson('infinity-index.json'),readJson('catalog-revision.json')),m=S.buildMatcher({original:['café'],related:[],facets:[],recognized:[]});
  assert.ok(S.shardMayMatch(d.index,manifest.shards[0].f,m.termTokens));
 });
 test('text prefilter handles JSON escapes and word boundaries',()=>{
