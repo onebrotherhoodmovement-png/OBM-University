@@ -3,9 +3,16 @@ on:
   workflow_dispatch:
   schedule: [{cron: '17 6 * * 1'}]
 permissions: {contents: write}
+# One harvest at a time: a scheduled run and a manual run can never race each other. A queued run waits; a running one is never cancelled.
+concurrency:
+  group: harvest-catalog
+  cancel-in-progress: false
 jobs:
   harvest:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash   # explicit bash => -eo pipefail, so a failing command on the left of a pipe fails the step
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -14,14 +21,31 @@ jobs:
         run: |
           for h in tools/harvesters/*.py; do echo "== $h"; python "$h" || echo "FAILED $h"; done
       - name: Merge, de-duplicate, validate, shard
-        run: python tools/build_catalog.py | tee $GITHUB_STEP_SUMMARY
-      - name: Rebuild INFINITY catalog revision and search index
-        # Never blocks harvesting. If it fails, the stale files are deleted so the site falls back to reading the real catalog.
+        # Fails the job (and therefore the commit step never runs) if the catalog builder fails.
         run: |
-          python tools/build_infinity_index.py && python tools/build_infinity_index.py --check || {
-            echo "INFINITY index step failed; removing stale revision files"; rm -f site/data/catalog-revision.json site/data/infinity-index.json; }
+          set -euo pipefail
+          python tools/build_catalog.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Verify the rebuilt catalog before anything is committed
+        # Independent check of every shard, counts, references and that no existing record was lost (compared with the last commit).
+        run: |
+          set -euo pipefail
+          python tools/validate_catalog.py --baseline-ref HEAD | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Rebuild INFINITY catalog revision and search index
+        # Runs only after the catalog is built AND verified. Never blocks harvesting: if it fails, the stale revision/index files
+        # are deleted so the site falls back to reading the real catalog; the verified catalog is still committed.
+        run: |
+          if python tools/build_infinity_index.py && python tools/build_infinity_index.py --check; then
+            echo "INFINITY revision and index rebuilt and verified"
+          else
+            echo "INFINITY index step failed; removing stale revision files (catalog is unaffected)"
+            rm -f site/data/catalog-revision.json site/data/infinity-index.json
+          fi
       - name: Commit new listings
         run: |
+          set -euo pipefail
           git config user.name "obm-harvester"; git config user.email "harvester@users.noreply.github.com"
           git add site/data
-          git diff --cached --quiet && echo "No new listings" || (git commit -m "Catalog update: new free courses" && git push)
+          if git diff --cached --quiet; then echo "No new listings"; else
+            git commit -m "Catalog update: new free courses"
+            git push   # if main moved meanwhile this fails (nothing half-published); the next run retries
+          fi

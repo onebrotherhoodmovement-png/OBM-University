@@ -55,21 +55,60 @@ async function combinedRevision(rev){
 // Returns {ok:true,rev} or {ok:false,reason}. Never throws on a bad file: a bad revision just disables the index and cache.
 async function validateRevision(rev,manifest,manifestSha){
  try{
-  if(!rev||rev.format!==2||rev.algorithm!=='sha256'||!rev.files||!rev.manifest)return {ok:false,reason:'No usable catalog revision file.'};
+  if(!rev||rev.format!==3||rev.algorithm!=='sha256'||!rev.files||!rev.manifest)return {ok:false,reason:'No usable catalog revision file.'};
   if(rev.manifest.sha256!==manifestSha)return {ok:false,reason:'The catalog manifest changed after the revision file was published.'};
   if(rev.templates!==manifest.templates||!rev.files[rev.templates])return {ok:false,reason:'Revision file does not list the templates file.'};
   for(const sh of [...(manifest.shards||[]),...(manifest.lessonShards||[])]){const e=rev.files[sh.f];if(!e||e.n!==sh.n||!/^[0-9a-f]{64}$/.test(e.sha256))return {ok:false,reason:'Revision file does not match the manifest file list.'}}
   if(await combinedRevision(rev)!==rev.revision)return {ok:false,reason:'Revision file is not self-consistent.'};
+  // rev.index (digest of the exact index bytes) is optional for the catalog check itself; Fast mode refuses an index without it.
   return {ok:true,rev};
  }catch(e){return {ok:false,reason:'Could not verify the catalog revision ('+e.message+').'}}
 }
-// An index is accepted only if it was built for exactly this revision.
-function decodeIndex(json,rev){
- if(!json||json.format!==2||!json.shards)return {index:null,reason:'No usable index file.'};
- if(!rev||json.revision!==rev.revision)return {index:null,reason:'Index was built for a different catalog revision; reading every catalog file instead.'};
- const shards={};
- for(const [f,s] of Object.entries(json.shards)){const bin=atob(s.b),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);shards[f]={n:s.n,m:s.m,k:s.k,bytes}}
- return {index:{shards},reason:''};
+// An index is accepted only if (1) the revision file publishes a SHA-256 + byte length for it, (2) the fetched bytes match both,
+// (3) it was built for exactly this revision, and (4) its structure is exactly what the builder produces for the manifest's
+// shard list. Anything else returns index:null with a reason, and the caller reads every catalog file. A Bloom filter that
+// fails any check is never used to skip a shard.
+const IDX_MIN_BITS=8192,IDX_K=5;
+function strictB64(str){return typeof str==='string'&&str.length%4===0&&/^[A-Za-z0-9+/]*={0,2}$/.test(str)}
+function decodeIndex(json,rev,manifest){
+ const bad=r=>({index:null,reason:'Shard index rejected ('+r+'); reading every catalog file instead.'});
+ try{
+  if(!json||typeof json!=='object'||json.format!==3||!json.shards||typeof json.shards!=='object')return bad('unsupported or malformed format');
+  if(!rev||json.revision!==rev.revision)return bad('built for a different catalog revision');
+  if(json.k!==IDX_K)return bad('unexpected hash count');
+  const want=[...(manifest.shards||[]),...(manifest.lessonShards||[])];
+  const have=Object.keys(json.shards);
+  if(have.length!==want.length||want.some(s=>!Object.prototype.hasOwnProperty.call(json.shards,s.f)))return bad('shard list does not match the manifest');
+  const shards={};
+  for(const sh of want){
+   const s=json.shards[sh.f];
+   if(!s||s.n!==sh.n||s.k!==IDX_K)return bad('record count or k mismatch for '+sh.f);
+   const m=s.m;
+   if(!Number.isInteger(m)||m<IDX_MIN_BITS||m>(1<<28)||(m&(m-1))!==0)return bad('invalid filter size for '+sh.f);
+   if(!strictB64(s.b))return bad('invalid encoding for '+sh.f);
+   const bin=atob(s.b);
+   if(bin.length!==m/8)return bad('wrong filter length for '+sh.f);
+   const bytes=new Uint8Array(bin.length);let any=0;for(let i=0;i<bin.length;i++){bytes[i]=bin.charCodeAt(i);any|=bytes[i]}
+   if(sh.n>0&&!any)return bad('empty filter for a non-empty shard '+sh.f);
+   shards[sh.f]={n:s.n,m,k:s.k,bytes};
+  }
+  return {index:{shards},reason:''};
+ }catch(e){return bad('could not be decoded')}
+}
+// Fetch + verify the index from raw bytes before parsing it.
+async function loadIndex(fetchFn,base,rev,manifest){
+ const none=r=>({index:null,reason:r});
+ try{
+  if(!rev)return none('Fast mode needs a verified catalog revision; reading every file instead.');
+  const d=rev.index;
+  if(!d||!/^[0-9a-f]{64}$/.test(d.sha256||'')||!Number.isInteger(d.bytes))return none('The published revision has no digest for the shard index; reading every file instead.');
+  const r=await fetchFn(base+'infinity-index.json',{cache:'no-cache'});
+  if(!r.ok)return none('No shard index published; reading every file instead.');
+  const buf=await r.arrayBuffer();
+  if(buf.byteLength!==d.bytes||await sha256Hex(buf)!==d.sha256)return none('Shard index does not match its published digest; reading every catalog file instead.');
+  let json;try{json=JSON.parse(new TextDecoder().decode(buf))}catch{return none('Shard index is not valid JSON; reading every catalog file instead.')}
+  return decodeIndex(json,rev,manifest);
+ }catch(e){return none('Shard index unavailable; reading every file instead.')}
 }
 
 // Small files only (manifest + revision). Used by the page to key its result cache before any catalog file is read.
@@ -118,6 +157,6 @@ function cacheKey(params,sig){
  const f=(params.q.facets||[]).map(x=>x.label+':'+(x.anchors||[]).join(',')).join(';');
  return JSON.stringify([params.goal.trim().toLowerCase(),params.level,params.format,params.limit,f,(params.q.original||[]).join(','),sig]);
 }
-const api={tokens,buildMatcher,collectTerms,textMayMatch,rowMayMatch,bloomHas,fnv,sha256Hex,combinedRevision,validateRevision,loadSignature,fetchBuffer,decodeIndex,shardMayMatch,selectMore,identity,titleKey,cacheKey};
+const api={tokens,buildMatcher,collectTerms,textMayMatch,rowMayMatch,bloomHas,fnv,sha256Hex,combinedRevision,validateRevision,loadSignature,fetchBuffer,decodeIndex,loadIndex,shardMayMatch,selectMore,identity,titleKey,cacheKey};
 if(typeof module==='object'&&module.exports)module.exports=api;else KF.search=api;
 })(typeof self==='object'?self:globalThis);

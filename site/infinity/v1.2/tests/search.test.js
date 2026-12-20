@@ -23,7 +23,7 @@ test('prefilters never drop a record the V1.1 ranker would accept (real catalog,
  }
 });
 test('Bloom shard index: never skips a shard that has an accepted record',()=>{
- const d=S.decodeIndex(readJson('infinity-index.json'),readJson('catalog-revision.json'));assert.ok(d.index,d.reason);
+ const d=S.decodeIndex(readJson('infinity-index.json'),readJson('catalog-revision.json'),manifest);assert.ok(d.index,d.reason);
  for(const g of QUERIES){
   const q=DF.analyze(g).q,m=S.buildMatcher(q);
   for(const s of files){
@@ -34,7 +34,7 @@ test('Bloom shard index: never skips a shard that has an accepted record',()=>{
  }
 });
 test('Bloom filter built by Python is read identically by JS (all tokens of sampled rows present)',()=>{
- const d=S.decodeIndex(readJson('infinity-index.json'),readJson('catalog-revision.json'));let n=0;
+ const d=S.decodeIndex(readJson('infinity-index.json'),readJson('catalog-revision.json'),manifest);let n=0;
  for(const s of [manifest.shards[0],manifest.lessonShards[3],manifest.lessonShards[20]]){
   const sh=d.index.shards[s.f];
   for(const r of JSON.parse(raw(s.f)).slice(0,2000))for(const t of ((r.title||'')+' '+(r.desc||'')).toLowerCase().match(/[a-z0-9]+/g)||[]){n++;assert.ok(S.bloomHas(sh.bytes,sh.m,sh.k,t),t)}
@@ -42,7 +42,7 @@ test('Bloom filter built by Python is read identically by JS (all tokens of samp
  assert.ok(n>10000);
 });
 test('non-ASCII search terms are never skipped by the ASCII index',()=>{
- const d=S.decodeIndex(readJson('infinity-index.json'),readJson('catalog-revision.json')),m=S.buildMatcher({original:['café'],related:[],facets:[],recognized:[]});
+ const d=S.decodeIndex(readJson('infinity-index.json'),readJson('catalog-revision.json'),manifest),m=S.buildMatcher({original:['café'],related:[],facets:[],recognized:[]});
  assert.ok(S.shardMayMatch(d.index,manifest.shards[0].f,m.termTokens));
 });
 test('text prefilter handles JSON escapes and word boundaries',()=>{

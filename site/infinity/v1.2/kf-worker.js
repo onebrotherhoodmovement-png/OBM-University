@@ -1,5 +1,5 @@
 'use strict';
-/* OBM INFINITY V1.2.1 · catalog search worker.
+/* OBM INFINITY V1.2.2 · catalog search worker.
    Integrity rules:
    - Every catalog file read is hashed (SHA-256) and compared with catalog-revision.json. A mismatch means the catalog changed
      after the revision was published: the index and cache are then not trusted, and the search uses the real file content.
@@ -37,8 +37,7 @@ async function runOnce({q,level,format,limit,useIndex,lowPower,data,post}){
  const matcher=S.buildMatcher(q);
  let index=null;
  if(useIndex){
-  if(!rev)notes.push('Fast mode needs a verified revision; reading every file instead.');
-  else try{const ir=await fetch(base+'infinity-index.json',{cache:'no-cache'});if(ir.ok){const d=S.decodeIndex(await ir.json(),rev);index=d.index;if(d.reason)notes.push(d.reason)}else notes.push('No shard index published; reading every file.')}catch{notes.push('Shard index unavailable; reading every file.')}
+  const li=await S.loadIndex(fetch,base,rev,manifest);index=li.index;if(li.reason)notes.push(li.reason);
  }
  const shards=[];let skippedIndex=0;
  for(const s of all){if(index&&!S.shardMayMatch(index,s.f,matcher.termTokens)){skippedIndex++;continue}shards.push(s)}

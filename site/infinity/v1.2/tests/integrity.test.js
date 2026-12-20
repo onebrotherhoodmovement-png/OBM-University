@@ -48,11 +48,11 @@ test('tampered revision (self-consistency) is rejected',async()=>{
 test('index built for another revision is ignored in fast mode',async()=>{
  const idx=readJson('infinity-index.json');idx.revision='f'.repeat(64);
  const r=await runWorker({q:{original:['beekeeping'],related:[],recognized:[],facets:[]},level:'any',format:'all',limit:6,fast:true},{files:{'infinity-index.json':JSON.stringify(idx)}});
- assert.equal(r.final.stats.indexUsed,false);assert.equal(r.final.stats.shardsFetched,38);assert.ok(r.final.stats.notes.some(n=>/different catalog revision/.test(n)));
+ assert.equal(r.final.stats.indexUsed,false);assert.equal(r.final.stats.shardsFetched,38);assert.ok(r.final.stats.notes.some(n=>/Shard index/.test(n)));
 });
 test('old-format (count-based) index is rejected',()=>{
- const rev=readJson('catalog-revision.json');assert.equal(S.decodeIndex({format:1,fingerprint:'x',shards:{}},rev).index,null);
- const idx=readJson('infinity-index.json');assert.ok(S.decodeIndex(idx,rev).index);assert.equal(S.decodeIndex(idx,{...rev,revision:'0'}).index,null);
+ const rev=readJson('catalog-revision.json');const man=readJson('manifest.json');assert.equal(S.decodeIndex({format:1,fingerprint:'x',shards:{}},rev,man).index,null);assert.equal(S.decodeIndex({...readJson('infinity-index.json'),format:2},rev,man).index,null);
+ const idx=readJson('infinity-index.json');assert.ok(S.decodeIndex(idx,rev,man).index);assert.equal(S.decodeIndex(idx,{...rev,revision:'0'},man).index,null);
 });
 test('templates file edit (same size) is detected',async()=>{
  const t=fs.readFileSync(path.join(DATA,'templates.json'),'utf8');const edited=t.replace('"learningCost":"free"','"learningCost":"fre3"');assert.equal(edited.length,t.length);
@@ -70,7 +70,7 @@ test('loadSignature: valid revision gives its hash; edited manifest or missing r
  assert.equal((await S.loadSignature(mk({'manifest.json':man.replace('"total": ','"total":  ')}),'')).sig,null);
  assert.equal((await S.loadSignature(mk({'catalog-revision.json':null}),'')).sig,null);
 });
-test('builder --check passes on the current data and fails when a shard is edited in place',()=>{
+test('builder --check passes on the current data and fails when a shard is edited in place',{skip:fs.existsSync(path.join(ROOT,'tools','build_infinity_index.py'))?false:'needs the full repository layout (tools/ folder)'},()=>{
  const py=['-I',path.join(ROOT,'tools','build_infinity_index.py')];
  assert.equal(cp.spawnSync('python3',[...py,'--check']).status,0);
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'kfdata-'));
@@ -82,7 +82,7 @@ test('builder --check passes on the current data and fails when a shard is edite
  assert.equal(cp.spawnSync('python3',[...py,'--check','--data',tmp]).status,0,'rebuild brings it back in sync');
  fs.rmSync(tmp,{recursive:true});
 });
-test('after a rebuild the new index finds the edited title in fast mode (published flow stays correct)',async()=>{
+test('after a rebuild the new index finds the edited title in fast mode (published flow stays correct)',{skip:fs.existsSync(path.join(ROOT,'tools','build_infinity_index.py'))?false:'needs the full repository layout (tools/ folder)'},async()=>{
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'kfdata2-'));for(const f of fs.readdirSync(DATA))fs.copyFileSync(path.join(DATA,f),path.join(tmp,f));
  const e=editedShard();fs.writeFileSync(path.join(tmp,e.name),e.body);
  assert.equal(cp.spawnSync('python3',['-I',path.join(ROOT,'tools','build_infinity_index.py'),'--data',tmp]).status,0);

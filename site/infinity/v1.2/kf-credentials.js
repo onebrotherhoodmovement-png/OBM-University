@@ -1,4 +1,4 @@
-/* OBM INFINITY V1.2.1 · Credential and cost transparency.
+/* OBM INFINITY V1.2.2 · Credential and cost transparency.
    Turns the catalog's own fields (learningCost, credentialCost, credential, verification, requirements, policyUrl, reviewedOn)
    into plain labels. Rules:
    - "Free" is said about a certificate ONLY when the catalog says credentialCost is "free".

@@ -11,7 +11,7 @@ const modules={
 // Versioned export so a future module can consume today’s plans without changing them.
 const PLAN_SCHEMA='kf-plan-v1';
 function exportPlan({goal,mode,level,format,limit,fast,plan,roadmap,discovery,catalogRevision,generatedAt}){
- return {schema:PLAN_SCHEMA,generator:'OBM INFINITY KnowledgeFusion V1.2.1',generatedAt:generatedAt||new Date().toISOString(),goal,
+ return {schema:PLAN_SCHEMA,generator:'OBM INFINITY KnowledgeFusion V1.2.2',generatedAt:generatedAt||new Date().toISOString(),goal,
   settings:{mode:mode||null,level:level||null,format:format||null,roadmapSize:limit==null?null:limit,fastMode:!!fast},
   catalogRevision:catalogRevision||null,
   disciplines:plan.disciplines.map(d=>({id:d.id,name:d.name,role:d.role,reason:d.reason})),

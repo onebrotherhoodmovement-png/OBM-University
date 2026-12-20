@@ -1,45 +1,31 @@
-# Test results — V1.2.1
+# Test results — V1.2.2
 
-Run on local branch `infinity-v1.2-dev`, Node 22, headless Chrome via Playwright, against the real 188,631-record catalog. **No physical devices.**
+Run 2026-12-20 on local branch `infinity-v1.2.2-dev`, from the **full repository layout**, Node 22, Chrome 1xx via Playwright (`/usr/bin/google-chrome`), real 188,631-record catalog. **No physical devices, no real speech, no Netlify, no real GitHub Actions run.**
 
-## Automated results
 | Suite | Result |
 |---|---|
-| V1.1 `node --test site/infinity/*.test.js` | **13 / 13 pass** (unchanged from baseline) |
-| V1.2.1 `node --test site/infinity/v1.2/tests/*.test.js` | **67 / 67 pass** |
-| V1.2.1 browser checks `tests/ui_check.py` (desktop 1280×900, phone 390×844, resilience) | **97 / 97 pass** |
-| `python tools/build_infinity_index.py --check` | OK (revision `d53b1cd54d226fe9…`) |
-| V1.1 files vs recorded SHA-256 | **identical** |
-| Home page, donation and thank-you pages, V1.1 page/engine/worker, all catalog shards, templates, manifest vs `main` | **identical** |
-| Only existing file changed | `.github/workflows/harvest.yml` (+5 lines: index rebuild step) |
+| V1.1 `node --test site/infinity/*.test.js` | **13 / 13** |
+| V1.2.2 `node --test site/infinity/v1.2/tests/*.test.js` | **111 / 111** (0 skipped) |
+| V1.2.2 browser checks `tests/ui_check.py` (desktop, 390×844 phone, resilience, V1.1 page) | **97 / 97** |
+| `python tools/build_infinity_index.py --check` | CHECK OK, revision `d53b1cd5…`, index digest `1adcf847…` |
+| `python tools/validate_catalog.py --baseline-ref HEAD` | VALID: 188,631 records kept, 38 shards, 3,612 templates |
+| Auditor's `repro-fast-index.cjs` against this repo | **PASS** (check exit 1; corrupted Fast mode fetched 38/38 files, returned the same 5 matches as default mode, with a notice) |
+| V1.1 files vs recorded SHA-256 | identical |
+| Catalog shards, templates, manifest, home page, thank-you page, V1.1 files vs `main` | identical |
 
-Total automated: 80 Node tests + 97 browser checks.
+## What the 111 tests cover (new in V1.2.2: 41)
+- **`index-integrity.test.js` (22 new):** 14 kinds of damage, each tested twice. (a) The digest is not republished: `--check` must exit 1 and the worker must reject the index, read all 38 shards and return the same URLs as default mode. (b) A matching digest is republished, so only structural validation can catch it: `--check` must still fail, and the worker must reject it or at least return identical results, never an empty success. The kinds: zeroed bitsets (the audit's case), truncated base64, invalid base64 characters, wrong bitset length, m not a power of two, m too small, wrong k per shard, wrong top-level k, omitted shard, extra shard, wrong record count, wrong format, wrong revision, one zeroed filter. Also: malformed JSON (digest published and not), wrong digest, missing digest, legacy V1.2.1 format-2 files, missing index file, a good-index control that still skips shards with identical results, and `--check` failing on a one-byte change or an edited digest.
+- **`workflow.test.js` (8 new):** runs the real steps of `harvest.yml`, parsed from the file with GitHub's shell semantics, in a scratch git repo with a local bare origin (network and real repo never touched). Success: +1 record committed, revision and index pass `--check`, validator passes. Core build crashes after deleting shards (exit 1 behind `| tee`): job fails at that step, no later step runs, origin unchanged. Control showing the old no-pipefail behavior would have masked it. Builder exits 0 but writes a truncated shard: validator blocks. Builder exits 0 but drops records: validator blocks. Index step exits 1: new record is committed without stale revision or index. Index fails its own `--check`: same. Workflow has the concurrency lock, explicit bash, no cancel-in-progress, schedule and manual dispatch preserved.
+- Everything from V1.2.1 still passes (same-count edit scenario, credentials across all 3,612 templates, audio with a simulated engine, saved plans, cancel and retry, worker equals brute-force V1.1 results).
 
-## New regression coverage (by audit priority)
-**1. Index and cache (`integrity.test.js`, 14 tests)**
-- Audit scenario: one title replaced in a shard, same record count, same file names. Default mode finds it; the mismatching file is named; revision, index and cache are not trusted.
-- Fast mode: a changed file that gets read restarts the search without the index and still finds the edit.
-- Missing revision file; revision for a different manifest; tampered revision; index built for another revision; old count-based index format; same-size edit to `templates.json` — each is rejected and the search stays correct.
-- Cache key changes with the revision; `loadSignature` returns no signature (so nothing is cached) for an edited manifest or a missing revision.
-- `build_infinity_index.py --check` passes on current data, **fails after a same-count edit**, and passes again after a rebuild; after a rebuild Fast mode finds the edited title.
-- Dropped downloads are retried; a persistent failure returns an error with no partial result.
-- Also in `search.test.js`/`worker.test.js` on the full catalog: prefilters and Bloom index never drop an accepted record; the worker's top results equal a brute-force V1.1 scan.
-- Simulated harvest step (shell commands on a copy of the data): after an in-place edit the step brings the revision back in sync; with a corrupt shard it removes the stale files.
+## Auditor findings addressed
+| Audit finding | Result |
+|---|---|
+| 78/80 first run on the site ZIP alone (two tests need `tools/`) | Those tests now skip with a message when `tools/` is absent; with the full layout nothing is skipped |
+| Browser script hard-coded `/usr/bin/google-chrome` | `CHROME_PATH` / `USE_PLAYWRIGHT_CHROMIUM=1` supported. The Playwright-Chromium path was **not run** (not installed here) |
 
-**2. Certificates (`credentials.test.js`, 4 tests):** all 3,612 catalog templates get a label that never says "free" unless `credentialCost` is `free`, never says "confirmed" unless OBM verified the course page, and describes paid, mixed, varies, unknown, none and missing values correctly; policy links must be https; export carries cost data. Browser checks confirm every roadmap item shows learning cost, certificate status and verification.
-
-**3. Audio (`modules.test.js`, simulated speech engine):** order and progress; pause stops at the sentence and play resumes from it; stale utterances cannot advance the queue; skip and speed; voice choice and fallback when a voice disappears; no voices installed; blocked/unavailable speech shows a message; a missing end event is skipped by the watchdog; unsupported browser; transcript parsing and local analysis. Browser checks confirm narration is labeled separately from audio lessons and that starting speech never fails silently. **Real audio output was not heard.**
-
-**4. Mobile (browser, emulated 390×844 touch viewport):** cancel re-enables the form in under 1 second and leaves no results, also on a throttled 6 Mbit/s link; progress counts files and MB; a dropped download is retried and the search completes; a persistent failure shows an error and no partial plan; one map branch at a time; no horizontal overflow.
-
-**5. Saved plans (browser):** non-default level, format and size are saved; after a reload and after changing every control, Open restores goal, level, format, size and mode, shows the saved plan without searching, states its settings, and offers "Update with current catalog"; corrupt or hostile saved entries are dropped and cannot inject markup; export contains settings, catalog revision and cost data and is valid JSON; V1.1 storage key untouched.
-
-## Measurements (Node, this workspace, full catalog)
-| Goal | V1.1 method | V1.2.1 worker (verifies all 38 files + templates) |
-|---|---|---|
-| Clean water without electricity | about 2.1 s | about 7–8.5 s, 72 MB read and SHA-256 checked |
-| Solar-powered home | about 2.8 s | about 8.5 s |
-Peak memory: about 190 MB for both one-at-a-time and four-at-a-time reads; no reduction was demonstrated.
+## Measurements (unchanged from V1.2.1; not re-measured on devices)
+Default search reads and SHA-256-checks about 72 MB: about 7–8.5 s in this workspace against 2–3 s for V1.1's method. No memory reduction was demonstrated (peak about 190 MB either way). Index verification adds one 0.5 MB download only in Fast mode.
 
 ## Not tested
-Physical Android and iOS devices; Safari, Firefox, Edge; real speech output; screen readers; a full uncached search on a slow real connection; a real GitHub Actions run of the harvest step; a Netlify deployment. See `DEVICE-TEST-CHECKLIST.md` and `KNOWN-LIMITATIONS.md`.
+Physical Android and iOS; Safari, Firefox, Edge; real speech; screen readers; a full uncached search on a slow real connection; a real GitHub Actions run (only local simulation of its steps); a Netlify preview. See `DEVICE-TEST-CHECKLIST.md`.

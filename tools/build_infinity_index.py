@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build the OBM INFINITY V1.2.1 catalog revision and search index.
+"""Build the OBM INFINITY V1.2.2 catalog revision and search index.
 
 Writes two files into site/data:
   catalog-revision.json  SHA-256 of the manifest, the templates file and every catalog shard, plus a combined revision hash.
-  infinity-index.json    Optional per-shard Bloom filters, bound to that revision.
+  infinity-index.json    Optional per-shard Bloom filters, bound to that revision AND to a SHA-256 digest stored in catalog-revision.json.
 
 Why content hashes: file names and record counts do not change when a listing is edited in place, so a count-based fingerprint
 can leave a stale index in service. The browser recomputes the SHA-256 of every file it reads and compares it with this file.
@@ -23,7 +23,7 @@ K = 5
 BITS_PER_TOKEN = 12
 MIN_BITS = 8192
 TOKEN = re.compile(r'[a-z0-9]+')
-FORMAT = 2
+FORMAT = 3   # 3 = revision file carries the index digest; format 2 (V1.2.1) files are rejected by V1.2.2
 
 def sha256_file(path):
     h = hashlib.sha256()
@@ -96,11 +96,18 @@ def build_index(data, manifest, revision):
         out['shards'][s['f']] = {'n': s['n'], 'm': m, 'k': K, 'b': base64.b64encode(bytes(bits)).decode('ascii')}
     return out
 
-def write_atomic(path, obj):
+def dumps(obj):
+    """Deterministic serialization: the exact bytes are hashed, published and compared byte-for-byte by --check."""
+    return json.dumps(obj, separators=(',', ':')).encode('utf-8')
+
+def write_atomic(path, data):
     tmp = path + '.tmp'
-    with open(tmp, 'w', encoding='utf-8') as f:
-        json.dump(obj, f, separators=(',', ':'))
+    with open(tmp, 'wb') as f:
+        f.write(data)
     os.replace(tmp, path)
+
+def revision_core(rev):
+    return {k: v for k, v in rev.items() if k != 'generated'}
 
 def main():
     ap = argparse.ArgumentParser()
@@ -110,24 +117,31 @@ def main():
     data = args.data
     rev_path, idx_path = os.path.join(data, 'catalog-revision.json'), os.path.join(data, 'infinity-index.json')
     manifest, revision = compute_revision(data)
+    # The index is derived deterministically from the catalog, so the complete expected bytes can be regenerated and compared.
+    idx_bytes = dumps(build_index(data, manifest, revision))
+    revision['index'] = {'sha256': hashlib.sha256(idx_bytes).hexdigest(), 'bytes': len(idx_bytes)}
     if args.check:
+        problems = []
         try:
-            on_disk = json.load(open(rev_path, encoding='utf-8'))
-            idx = json.load(open(idx_path, encoding='utf-8'))
+            disk_rev = json.load(open(rev_path, encoding='utf-8'))
+            disk_idx = open(idx_path, 'rb').read()
         except (OSError, ValueError) as e:
             print('CHECK FAILED: missing or unreadable file:', e); sys.exit(1)
-        ok = on_disk.get('revision') == revision['revision'] and on_disk.get('files') == revision['files'] and idx.get('revision') == revision['revision']
-        print('CHECK', 'OK' if ok else 'FAILED: revision/index do not match the current catalog content', revision['revision'][:16])
-        sys.exit(0 if ok else 1)
+        if revision_core(disk_rev) != revision_core(revision):
+            problems.append('catalog-revision.json does not match the current catalog (or its index digest)')
+        if disk_idx != idx_bytes:
+            problems.append('infinity-index.json differs from the index regenerated from the catalog (content, structure or encoding)')
+        if problems:
+            print('CHECK FAILED:', '; '.join(problems), revision['revision'][:16]); sys.exit(1)
+        print('CHECK OK', revision['revision'][:16], 'index', revision['index']['sha256'][:16]); sys.exit(0)
     # Remove stale outputs first so a failure can never leave an old revision beside new data.
     for p in (rev_path, idx_path):
         if os.path.exists(p):
             os.remove(p)
-    idx = build_index(data, manifest, revision)
     revision['generated'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    write_atomic(idx_path, idx)
-    write_atomic(rev_path, revision)
-    print(f"catalog revision {revision['revision'][:16]}…  files hashed: {len(revision['files'])}; index {os.path.getsize(idx_path)/1024:.0f} KB")
+    write_atomic(idx_path, idx_bytes)
+    write_atomic(rev_path, dumps(revision))
+    print(f"catalog revision {revision['revision'][:16]}...  files hashed: {len(revision['files'])}; index {len(idx_bytes)/1024:.0f} KB sha256 {revision['index']['sha256'][:16]}")
 
 if __name__ == '__main__':
     main()

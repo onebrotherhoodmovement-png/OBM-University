@@ -148,7 +148,12 @@ async def main():
     srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--directory',ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
     try:
         async with async_playwright() as p:
-            b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+            # Browser: set CHROME_PATH to a Chrome/Chromium binary; otherwise Playwright's own Chromium is used
+            # (install with: python -m playwright install chromium). Set NO_SANDBOX=1 when running as root in a container.
+            kw={'args':['--no-sandbox']} if os.environ.get('NO_SANDBOX','1')=='1' else {}
+            if os.environ.get('CHROME_PATH'): kw['executable_path']=os.environ['CHROME_PATH']
+            elif os.path.exists('/usr/bin/google-chrome') and not os.environ.get('USE_PLAYWRIGHT_CHROMIUM'): kw['executable_path']='/usr/bin/google-chrome'
+            b=await p.chromium.launch(**kw)
             await run_flow(b,'desktop',{'width':1280,'height':900})
             await run_flow(b,'mobile',{'width':390,'height':844},mobile=True)
             await run_resilience(b)
