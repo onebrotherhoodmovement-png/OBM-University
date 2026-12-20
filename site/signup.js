@@ -5,6 +5,24 @@
     return fetch(URL+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})
       .then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}return{ok:r.ok,data:j}})});
   }
+  var FN='https://wmgeruhdfcsjarktuzpd.supabase.co/functions/v1/obmu-signup';
+  function signup(email){
+    // Preferred path: the signup function (saves the email and sends the welcome email).
+    return fetch(FN,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,source:'home'})})
+      .then(function(r){
+        if(r.ok)return r.json().then(function(j){return{ok:true,welcomed:!!(j&&j.welcomed)}},function(){return{ok:true}});
+        if(r.status===400)return{ok:false,invalid:true};
+        throw new Error('fn '+r.status);
+      })
+      .catch(function(){
+        // Fallback: save the email directly so a signup is never lost.
+        return call('obmu_subscribe',{p_email:email,p_source:'home'}).then(function(res){
+          if(res.ok)return{ok:true};
+          var m=(res.data&&res.data.message)||'';
+          return{ok:false,invalid:m.indexOf('invalid_email')>-1};
+        });
+      });
+  }
   var f=document.getElementById('joinForm');
   if(f){
     var msg=document.getElementById('joinMsg');
@@ -14,13 +32,12 @@
       var email=(f.email.value||'').trim();
       var btn=f.querySelector('button');
       btn.disabled=true;msg.className='';msg.textContent='Joining\u2026';
-      call('obmu_subscribe',{p_email:email,p_source:'home'}).then(function(res){
+      signup(email).then(function(res){
         if(res.ok){
-          f.reset();msg.className='ok';msg.textContent='You\u2019re in. Welcome to OBM University!';
+          f.reset();msg.className='ok';msg.textContent=res.welcomed?'You\u2019re in. Welcome to OBM University! Check your inbox for a welcome email.':'You\u2019re in. Welcome to OBM University!';
         }else{
-          var m=(res.data&&res.data.message)||'';
           msg.className='err';
-          msg.textContent=m.indexOf('invalid_email')>-1?'That email doesn\u2019t look right. Please check it and try again.':'We couldn\u2019t sign you up just now. Please try again in a minute.';
+          msg.textContent=res.invalid?'That email doesn\u2019t look right. Please check it and try again.':'We couldn\u2019t sign you up just now. Please try again in a minute.';
         }
         btn.disabled=false;
       }).catch(function(){msg.className='err';msg.textContent='Connection problem. Please try again.';btn.disabled=false});
