@@ -14,7 +14,17 @@ for(const sh of shards)for(const r of sh){
   if(o.s){o.source=o.url;delete o.s}
   C.push(o);
 }
-window.OBMU_COURSES=C;window.OBMU_SCHOOLS=m.schools;
+window.OBMU_COURSES=C;window.OBMU_SCHOOLS=m.schools;window.OBMU_COUNTS=m.counts||null;
+let lessonsP=null;
+window.OBMU_LESSONS_READY=!(m.lessonShards&&m.lessonShards.length);
+window.OBMU_LOAD_LESSONS=()=>{
+  if(window.OBMU_LESSONS_READY)return Promise.resolve();
+  if(!lessonsP)lessonsP=Promise.all(m.lessonShards.map(s=>get('data/'+s.f))).then(parts=>{
+    const add=[];for(const sh of parts)for(const r of sh){const o=Object.assign({},T[r.T],r);delete o.T;if(o.s){o.source=o.url;delete o.s}add.push(o)}
+    window.OBMU_ADD(add);window.OBMU_LESSONS_READY=true;
+  });
+  return lessonsP;
+};
 }catch(e){
   console.error(e);
   say('The catalog could not be loaded. Please refresh the page or try again later.');
