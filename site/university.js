@@ -17,8 +17,9 @@ const by=t=>counted.filter(c=>c.resourceType===t).length, K=window.OBMU_COUNTS||
 const cp=K.course+K.path, total=cp+K.module+K.lesson;
 $('milestoneTitle').textContent=total.toLocaleString()+' free learning resources';
 $('verifiedHero').textContent=(count+(K.lesson||0)).toLocaleString();$('schoolTotal').textContent=S.length;
-$('milestoneProgress').value=Math.min(100000,total);
-$('milestoneText').textContent=total.toLocaleString()+' of 100,000 free learning resources · '+(total/1000).toFixed(1)+'%';
+const GOAL=[250000,500000,1000000,2500000,5000000,10000000].find(g=>g>total)||total*2, GN=GOAL.toLocaleString();
+document.querySelectorAll('.goal-n').forEach(e=>e.textContent=GN);$('milestoneProgress').max=GOAL;$('milestoneProgress').value=total;
+$('milestoneText').textContent=total.toLocaleString()+' of '+GN+' free learning resources · '+(total/GOAL*100).toFixed(1)+'% · 100,000 goal reached';
 $('reviewSummary').textContent='Courses & learning paths: '+cp.toLocaleString()+' ('+K.course.toLocaleString()+' courses, '+K.path.toLocaleString()+' learning paths) · Training modules: '+K.module.toLocaleString()+' · Lessons & lectures: '+K.lesson.toLocaleString()+'. Other educational resources ('+(count-(cp+K.module)).toLocaleString()+') are shown separately and not counted.';
 const providers=[...new Set(C.filter(c=>c.status==='external').map(c=>c.provider))].sort();
 for(const name of providers){const o=el('option','',name);o.value=name;$('providerFilter').append(o)}
