@@ -10,12 +10,13 @@ const formatName=c=>({course:'Course',path:'Learning path',module:'Training modu
 const credentialText=c=>c.verification==='pending'?'Credential not reconfirmed':c.credentialCost==='free-plus-paid'?c.credential+(c.provider==='Alison'?'':' · optional paid route'):c.credentialCost==='none'&&c.status==='external'?(c.credential||'No current certificate'):c.credential;
 const searchIndex=new Map(C.map(c=>[c.id,[c.title,c.catalogCode,c.desc,c.provider,schoolName(c.school),c.credential,formatName(c)].filter(Boolean).join(' ').toLowerCase()]));
 function showInitiative(){
-const count=C.filter(isReviewed).length, eligible=C.filter(c=>c.milestoneEligible).length;
-$('milestoneTitle').textContent=eligible.toLocaleString()+' course & learning path listings';
+const count=C.filter(isReviewed).length, counted=C.filter(c=>c.milestoneEligible);
+const by=t=>counted.filter(c=>c.resourceType===t).length, courses=by('course'), paths=by('path'), modules=by('module'), total=counted.length;
+$('milestoneTitle').textContent=total.toLocaleString()+' free learning resources';
 $('verifiedHero').textContent=count.toLocaleString();$('schoolTotal').textContent=S.length;
-$('milestoneProgress').value=Math.min(100000,eligible);
-$('milestoneText').textContent=eligible.toLocaleString()+' of 100,000 course and path listings · '+(eligible/1000).toFixed(1)+'%';
-$('reviewSummary').textContent=eligible.toLocaleString()+' reviewed free courses/paths; '+(count-eligible).toLocaleString()+' additional educational resources are shown separately and not counted toward this milestone.';
+$('milestoneProgress').value=Math.min(100000,total);
+$('milestoneText').textContent=total.toLocaleString()+' of 100,000 free learning resources · '+(total/1000).toFixed(1)+'%';
+$('reviewSummary').textContent='Courses & learning paths: '+(courses+paths).toLocaleString()+' ('+courses.toLocaleString()+' courses, '+paths.toLocaleString()+' learning paths). Training modules: '+modules.toLocaleString()+'. Other educational resources ('+(count-total).toLocaleString()+') are shown separately and not counted.';
 const providers=[...new Set(C.filter(c=>c.status==='external').map(c=>c.provider))].sort();
 for(const name of providers){const o=el('option','',name);o.value=name;$('providerFilter').append(o)}
 const issuer=$('credentialIssuer');issuer.replaceChildren(el('option','','Select provider'));issuer.firstChild.value='';

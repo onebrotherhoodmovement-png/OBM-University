@@ -18,17 +18,25 @@ def load():
             out.append(o)
     return m,out
 norm=lambda t:re.sub(r'[^a-z0-9]+',' ',t.lower()).strip()
+def classify(r):
+    """Strict typing: a training module is a module, not a course. Idempotent; only re-types records filed as 'course'."""
+    u=r.get('url') or ''
+    if r.get('resourceType')!='course': return
+    if r.get('provider')=='Microsoft Learn' and '/training/modules/' in u: r['resourceType']='module'
+    elif 'trailhead.salesforce.com/content/learn/modules/' in u: r['resourceType']='module'
+    elif 'trailhead.salesforce.com/content/learn/trails/' in u: r['resourceType']='path'
 def valid(r):
     miss=[k for k in REQ if not r.get(k)]
     if miss: return 'missing '+','.join(miss)
     if not r['url'].startswith('https://'): return 'url not https'
     if r['school'] not in SCHOOLS: return 'unknown school '+r['school']
     if r['learningCost']!='free': return 'learningCost must be free'
-    if r['resourceType'] not in ('course','path'): return 'resourceType must be course or path (keeps the 100k count strict)'
+    if r['resourceType'] not in ('course','path','module'): return 'resourceType must be course, path or module'
     return None
 def main():
     global SCHOOLS
     m,cur=load(); SCHOOLS={s['id'] for s in m['schools']}
+    for r in cur: classify(r)
     seen_u={c.get('url') for c in cur}; seen_t={(norm(c['title']),c['provider']) for c in cur}
     added=0; rejected={}
     for f in sorted(glob.glob(f'{NEW}/*.ndjson')):
@@ -59,5 +67,5 @@ def main():
         fn=f'c{i//N:03d}.json'; json.dump(recs[i:i+N],open(f'{DATA}/{fn}','w'),separators=(',',':'),ensure_ascii=False); files.append({'f':fn,'n':len(recs[i:i+N])})
     m['total']=len(recs); m['shards']=files
     json.dump(m,open(f'{DATA}/manifest.json','w'),ensure_ascii=False)
-    print(f'catalog: {len(recs)} listings (+{added})')
+    import collections;k=collections.Counter(x.get('resourceType') for x in cur if x.get('milestoneEligible'));print(f'catalog: {len(recs)} listings (+{added})');print('counted by type:',dict(k),'| courses+paths:',k['course']+k['path'],'| all counted resources:',sum(k.values()))
 main()
