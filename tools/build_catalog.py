@@ -72,7 +72,8 @@ def main():
     main=[r for r,l in zip(recs,is_lesson) if not l]; les=[r for r,l in zip(recs,is_lesson) if l]
     files=write(main,'c'); lfiles=write(les,'l')
     cnt=collections.Counter(x.get('resourceType') for x in cur if x.get('milestoneEligible'))
-    m['counts']={t:cnt.get(t,0) for t in ('course','path','module','lesson')}; m['lessonShards']=lfiles
+    m['total']=len(main); m['lessonTotal']=len(les); m['shards']=files
+    m['counts']={t:cnt.get(t,0) for t in ('course','path','module','lesson')}; m['lessonShards']=lfiles; m['version']='2.17'
     json.dump(m,open(f'{DATA}/manifest.json','w'),ensure_ascii=False)
     k=collections.Counter(x.get('resourceType') for x in cur if x.get('milestoneEligible'));print(f'catalog: {len(recs)} listings (+{added})');print('counted by type:',dict(k),'| courses+paths:',k['course']+k['path'],'| all counted resources:',sum(k.values()))
 main()
