@@ -16,7 +16,7 @@ const count=C.filter(isReviewed).length, counted=C.filter(c=>c.milestoneEligible
 const by=t=>counted.filter(c=>c.resourceType===t).length, K=window.OBMU_COUNTS||{course:by('course'),path:by('path'),module:by('module'),lesson:by('lesson')};
 const cp=K.course+K.path, total=cp+K.module+K.lesson;
 $('milestoneTitle').textContent=total.toLocaleString()+' free learning resources';
-$('verifiedHero').textContent=(count+(K.lesson||0)).toLocaleString();$('schoolTotal').textContent=S.length;
+$('verifiedHero').textContent=total.toLocaleString();$('schoolTotal').textContent=S.length;
 const GOAL=[250000,500000,1000000,2500000,5000000,10000000].find(g=>g>total)||total*2, GN=GOAL.toLocaleString();
 document.querySelectorAll('.goal-n').forEach(e=>e.textContent=GN);$('milestoneProgress').max=GOAL;$('milestoneProgress').value=total;
 $('milestoneText').textContent=total.toLocaleString()+' of '+GN+' free learning resources · '+(total/GOAL*100).toFixed(1)+'% · 100,000 goal reached';
