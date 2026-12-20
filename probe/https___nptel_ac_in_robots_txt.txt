@@ -1,0 +1,4 @@
+# allow crawling everything except /courses filter combinations (filters run in the browser;
+# every filtered view is the one page /courses)
+User-agent: *
+Disallow: /courses?

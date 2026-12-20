@@ -1,0 +1,16 @@
+https://nptel.ac.in/courses -> 200 747379 text/html
+https://nptel.ac.in/yt-courses -> 200 27150 text/html
+https://nptel.ac.in/statistics -> 200 171931 text/html
+https://archive.nptel.ac.in/course.html -> 404 3976 text/html
+https://archive.nptel.ac.in/courses/106/106/106106182/ -> 404 3976 text/html
+https://nptel.ac.in/courses/106106182 -> 200 147117 text/html
+https://nptel.ac.in/sitemap.xml -> 200 7081 application/xml; charset=utf-8
+https://archive.nptel.ac.in/sitemap.xml -> 404 3976 text/html
+https://nptel.ac.in/robots.txt -> 200 175 text/plain; charset=utf-8
+https://nptel.ac.in/api/courses -> 404 22840 text/html
+https://nptel.ac.in/Course.html -> 404 22840 text/html
+https://docs.google.com/spreadsheets/d/e/2PACX-1vSf5F-hequA4GYyUllatAD9yIze4B0Gk9FGz803SH9x-VBIV3JOI8JUA63xNonyNB1CY-oZwVDoDfAT/pub?output=csv -> 200 17972 text/csv; charset=utf-8
+src="/_astro/Nav.astro_astro_type_script_index_0_lang.8pM1Uwqz.js"
+src="/_astro/WikiLayout.astro_astro_type_script_index_0_lang.idwtfFUW.js"
+src="/assets/nptel_assets/js/bootstrap.3.3.4.js"
+src="/assets/nptel_assets/js/jquery.1.10.2.js"
