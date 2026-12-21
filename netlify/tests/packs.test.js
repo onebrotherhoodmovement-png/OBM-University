@@ -14,7 +14,7 @@ const PSQL=process.env.PACKS_TEST_PSQL?process.env.PACKS_TEST_PSQL.split(/\s+/):
 const SKIP=PSQL?false:'set PACKS_TEST_PSQL to run database-backed tests';
 const OWNER='owner-test-code-0123456789',SIGN='S'.repeat(8)+'k'.repeat(8)+'0123456789abcdef0123456789abcdef',SBURL='https://testproject12.supabase.co';
 const WH_URL='https://obmworld.org/.netlify/functions/pack-webhook',WH_KEY='wh-signature-key-for-tests';
-const ENV={OPENAI_API_KEY:'sk-test-not-a-real-key-000000',GENESIS_ACCESS_TOKEN:OWNER,GENESIS_EXTREME_SIGNING_KEY:SIGN,GENESIS_EXTREME_MODEL:'gpt-6-luna',SUPABASE_URL:SBURL,SUPABASE_SERVICE_ROLE_KEY:'sb_secret_test_key_value_0123456789',
+const ENV={OPENAI_API_KEY:'sk-test-not-a-real-key-000000',GENESIS_ACCESS_TOKEN:OWNER,GENESIS_EXTREME_SIGNING_KEY:SIGN,GENESIS_EXTREME_MODEL:'test-model',SUPABASE_URL:SBURL,SUPABASE_SERVICE_ROLE_KEY:'sb_secret_test_key_value_0123456789',
  SQUARE_ACCESS_TOKEN:'sq-test-token',SQUARE_LOCATION_ID:'LOC123',SQUARE_WEBHOOK_SIGNATURE_KEY:WH_KEY,SQUARE_WEBHOOK_URL:WH_URL,RESEND_API_KEY:'re_test_key',GENESIS_PACK_FROM:'GENESIS <genesis@example.org>',GENESIS_PACKS_ENABLED:'1'};
 
 // ---- database stub: PostgREST RPC -> psql ----
@@ -174,7 +174,7 @@ test('pack: first-pass failure returns the run (twice at most); later failure ca
  assert.equal(sql('select runs_remaining from public.genesis_packs'),'9');
 });
 test('pack: web-search runs use four counted steps; no secrets in error responses',{skip:SKIP},async()=>{
- useEnv({GENESIS_RESEARCH_MODEL:'gpt-6-luna'});resetDb();const f=router({order:goodOrder(),openaiFail:()=>true});const {code}=await buy(f);global.fetch=f;
+ useEnv({GENESIS_RESEARCH_MODEL:'test-model'});resetDb();const f=router({order:goodOrder(),openaiFail:()=>true});const {code}=await buy(f);global.fetch=f;
  const s=await call(code,{action:'start',context:{...input,web:true}});assert.equal(s.status,502);
  const text=JSON.stringify(s.data);for(const secret of[ENV.OPENAI_API_KEY,ENV.SUPABASE_SERVICE_ROLE_KEY,SIGN,code,OWNER])assert.ok(!text.includes(secret),'response leaks a secret');
  assert.equal(sql('select phases_total from public.genesis_runs'),'4');

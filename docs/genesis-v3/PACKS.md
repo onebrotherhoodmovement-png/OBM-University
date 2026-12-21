@@ -6,7 +6,7 @@ Status: built and tested locally on branch `genesis-v3-packs` with stubbed Squar
 
 - Free Local Intelligence is unchanged for everyone.
 - Extreme Intelligence needs an access code: the owner code (unmetered, unchanged) or a pack code.
-- A pack is **10 runs for $5**. A run is one question through the three AI passes (a cited web search, if chosen, is part of the same run). Model: the one set in `GENESIS_EXTREME_MODEL` (tested with `gpt-6-luna`).
+- A pack is **10 runs for $5**. A run is one question through the three AI passes (a cited web search, if chosen, is part of the same run). Model: the one set in `GENESIS_EXTREME_MODEL` (tested with the configured low-cost model).
 - Buyer flow: enter email on GENESIS Settings, pay on Square's page, receive the code by email, paste it into Settings.
 
 ## How it works
