@@ -67,7 +67,12 @@ async function provider(key,payload){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),42000);
  try{
   const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},signal:controller.signal,body:JSON.stringify(payload)});
-  if(!response.ok)fail(502,'AI provider rejected this stage. Check the project, model compatibility, usage limits and billing.');
+  if(!response.ok){
+   /* TEMPORARY preview diagnostic: HTTP status plus the provider's short error type/code only (never its message, which can echo key fragments). Remove before production. */
+   let tag='HTTP '+response.status;
+   try{const j=JSON.parse(await response.text());const s=v=>typeof v==='string'?v.replace(/[^A-Za-z0-9_.-]/g,'').slice(0,60):'';const t=s(j?.error?.type),c=s(j?.error?.code),p=s(j?.error?.param);tag+=(t?' type='+t:'')+(c?' code='+c:'')+(p?' param='+p:'')}catch{}
+   fail(502,'AI provider rejected this stage. Check the project, model compatibility, usage limits and billing. [Preview check: '+tag+']');
+  }
   const raw=await response.text();if(Buffer.byteLength(raw)>750000)fail(502,'AI provider response exceeded the size limit.');
   try{return JSON.parse(raw)}catch{fail(502,'AI provider returned an unreadable response.')}
  }catch(e){if(e instanceof PublicError)throw e;fail(502,'AI stage timed out or was unavailable. No automatic retry was made.')}finally{clearTimeout(timer)}
