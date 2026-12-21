@@ -95,7 +95,15 @@ async function execute(state,key){
 exports.handler=async(event)=>{
  if(event.httpMethod!=='POST')return reply(405,{error:'POST required.'});
  const access=process.env.GENESIS_ACCESS_TOKEN,key=process.env.OPENAI_API_KEY,signing=process.env.GENESIS_EXTREME_SIGNING_KEY,model=process.env.GENESIS_EXTREME_MODEL,researchModel=process.env.GENESIS_RESEARCH_MODEL||'';
- if(!key||!access||access.length<20||!signing||signing.length<32||signing===access||signing===key||!model)return reply(503,{error:'Extreme Intelligence is not configured by the site owner. Local mode remains free.'});
+ if(!key||!access||access.length<20||!signing||signing.length<32||signing===access||signing===key||!model){
+  /* TEMPORARY preview diagnostic: names the failing setting, never a value. Remove before production. */
+  const why=[];
+  if(!key)why.push('OPENAI_API_KEY is missing');
+  if(!access)why.push('GENESIS_ACCESS_TOKEN is missing');else if(access.length<20)why.push('GENESIS_ACCESS_TOKEN is shorter than 20 characters');
+  if(!signing)why.push('GENESIS_EXTREME_SIGNING_KEY is missing');else{if(signing.length<32)why.push('GENESIS_EXTREME_SIGNING_KEY is shorter than 32 characters');if(access&&signing===access)why.push('GENESIS_EXTREME_SIGNING_KEY is identical to GENESIS_ACCESS_TOKEN');if(key&&signing===key)why.push('GENESIS_EXTREME_SIGNING_KEY is identical to OPENAI_API_KEY');}
+  if(!model)why.push('GENESIS_EXTREME_MODEL is missing');
+  return reply(503,{error:'Extreme Intelligence is not configured by the site owner. Local mode remains free. [Preview check: '+why.join('; ')+']'});
+ }
  const auth=String(event.headers?.authorization||event.headers?.Authorization||'');
  if(auth.length>2000||!auth.startsWith('Bearer ')||!secretEqual(auth.slice(7),access))return reply(401,{error:'Invalid server access code.'});
  if(typeof event.body!=='string'||Buffer.byteLength(event.body)>X.LIMIT+1000)return reply(400,{error:'Invalid request size.'});
