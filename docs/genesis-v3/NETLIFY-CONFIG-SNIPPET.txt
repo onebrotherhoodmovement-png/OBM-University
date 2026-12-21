@@ -1,0 +1,9 @@
+# EXAMPLE ONLY. Merge into existing Netlify config; do not overwrite it.
+# Keep existing build command, publish directory, redirects and headers.
+# If no custom function directory exists, repo-root netlify.toml may include:
+[build]
+  publish = "site"
+  functions = "netlify/functions"
+
+# Only if not already configured. Do not duplicate [build] tables.
+# The actual production site can have different configuration; verify in branch preview.

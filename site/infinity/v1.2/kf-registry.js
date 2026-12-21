@@ -1,4 +1,4 @@
-/* OBM INFINITY V1.2.2 · Integration registry for the MindFusion-powered GENESIS V2.0 review package. */
+/* OBM INFINITY V1.2.2 · Integration registry for the MindFusion-powered GENESIS V3.0 review package. */
 (function(root){'use strict';
 const KF=root.KF=root.KF||{};
 const Bridge=typeof module==='object'&&module.exports?require('./kf-genesis-bridge.js'):root.OBMPlanBridge;
@@ -8,8 +8,8 @@ function handoff(plan,storage){
  catch(e){return {ok:false,status:'available',message:e.message};}
 }
 const modules={
- mindfusion:{id:'mindfusion',name:'OBM MindFusion',status:'available',summary:'Local, rule-based research reasoning inside GENESIS. Combines imported disciplines with your own observations; not a scientific validator.',run:handoff},
- genesis:{id:'genesis',name:'OBM GENESIS',status:'available',summary:'Import a learning plan into the five invention engines and discovery archive. Research proposals are speculative until properly evaluated.',run:handoff}
+ mindfusion:{id:'mindfusion',name:'OBM MindFusion',status:'available',summary:'Local reasoning inside GENESIS, with optional owner-configured Extreme Intelligence. Combines disciplines and observations into unverified research.',run:handoff},
+ genesis:{id:'genesis',name:'OBM GENESIS',status:'available',summary:'Import a learning plan into GENESIS V3.0. Five invention engines, optional AI refinement, and a local discovery archive. Proposals require evidence review.',run:handoff}
 };
 // Versioned export so a future module can consume today’s plans without changing them.
 const PLAN_SCHEMA='kf-plan-v1';
