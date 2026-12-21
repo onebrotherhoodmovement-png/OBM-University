@@ -82,6 +82,7 @@ function validEmail(e){
 }
 
 // ---- Resend ----
+const SUPPORT_EMAIL='Onebrotherhoodmovement@gmail.com';
 function emailContent(code,siteUrl){
  const lines=[
   'Thank you for supporting GENESIS Extreme.',
@@ -102,11 +103,14 @@ function emailContent(code,siteUrl){
   '- Results are speculative research proposals, not verified inventions.',
   '- Free Local Intelligence stays available to everyone.',
   '',
+  'Questions, a lost code or a refund (7 days, if no run is used): '+SUPPORT_EMAIL,
+  'Terms, refund policy and privacy notice: '+siteUrl+'/genesis/terms/',
+  '',
   'One Brotherhood Movement'
  ];
  const text=lines.join('\n');
  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- const html='<div style="font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:520px;margin:auto;color:#1a1a1a;line-height:1.5"><p>Thank you for supporting GENESIS Extreme.</p><p style="margin:18px 0 4px">Your access code</p><p style="font:600 22px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;background:#f3f1e8;border-radius:8px;padding:14px 16px;margin:0">'+esc(code)+'</p><p>It includes <b>'+PACK.runs+' runs</b>. A run is one research question taken through three AI passes (a cited web search, if you choose it, is part of the same run).</p><p><b>How to use it</b></p><ol><li>Open <a href="'+esc(siteUrl)+'/genesis/">'+esc(siteUrl)+'/genesis/</a> and go to Settings.</li><li>Paste the code under &ldquo;Server access code&rdquo; and press Apply access code.</li><li>On Genesis command, choose Extreme Intelligence, tick the consent box and press Initiate Genesis.</li></ol><p><b>Good to know</b></p><ul><li>A run is counted when it starts. If the first AI pass fails, the run is returned to you (up to two times per code).</li><li>Treat the code like a password. Anyone who has it can use the remaining runs.</li><li>Results are speculative research proposals, not verified inventions.</li><li>Free Local Intelligence stays available to everyone.</li></ul><p style="color:#666">One Brotherhood Movement</p></div>';
+ const html='<div style="font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:520px;margin:auto;color:#1a1a1a;line-height:1.5"><p>Thank you for supporting GENESIS Extreme.</p><p style="margin:18px 0 4px">Your access code</p><p style="font:600 22px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;background:#f3f1e8;border-radius:8px;padding:14px 16px;margin:0">'+esc(code)+'</p><p>It includes <b>'+PACK.runs+' runs</b>. A run is one research question taken through three AI passes (a cited web search, if you choose it, is part of the same run).</p><p><b>How to use it</b></p><ol><li>Open <a href="'+esc(siteUrl)+'/genesis/">'+esc(siteUrl)+'/genesis/</a> and go to Settings.</li><li>Paste the code under &ldquo;Server access code&rdquo; and press Apply access code.</li><li>On Genesis command, choose Extreme Intelligence, tick the consent box and press Initiate Genesis.</li></ol><p><b>Good to know</b></p><ul><li>A run is counted when it starts. If the first AI pass fails, the run is returned to you (up to two times per code).</li><li>Treat the code like a password. Anyone who has it can use the remaining runs.</li><li>Results are speculative research proposals, not verified inventions.</li><li>Free Local Intelligence stays available to everyone.</li></ul><p>Questions, a lost code or a refund (7 days, if no run is used): <a href="mailto:'+SUPPORT_EMAIL+'">'+SUPPORT_EMAIL+'</a><br>Terms, refund policy and privacy notice: <a href="'+esc(siteUrl)+'/genesis/terms/">'+esc(siteUrl)+'/genesis/terms/</a></p><p style="color:#666">One Brotherhood Movement</p></div>';
  return{subject:'Your GENESIS Extreme access code',text,html};
 }
 async function sendEmail(env,fetchImpl,to,code,paymentId){
