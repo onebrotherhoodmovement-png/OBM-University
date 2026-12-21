@@ -15,7 +15,7 @@ async def run_flow(b,label,vp,mobile=False):
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.on('console',lambda m:errs.append(m.text) if m.type=='error' and 'accounts.google' not in m.text else None)
     await pg.goto(BASE+'/infinity/v1.2/index.html')
-    check(f'{label}: page is noindex',await pg.eval_on_selector('meta[name=robots]','e=>e.content.includes("noindex")'))
+    check(f"{label}: page is indexable (no noindex)",await pg.eval_on_selector("body","()=>!document.querySelector('meta[name=robots]')"))
     check(f'{label}: planned modules marked planned',await pg.eval_on_selector_all('.kf-planned','e=>e.length===2 && e.every(x=>/PLANNED/.test(x.textContent))'))
     await pg.click('[data-example^="How can we create clean"]')
     check(f'{label}: example selects Explore mode',await pg.is_checked('input[value=discover]'))

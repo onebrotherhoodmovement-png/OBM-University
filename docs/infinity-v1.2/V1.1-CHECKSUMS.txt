@@ -3,4 +3,4 @@
 ec1aedc0498f39f732e4d1c57f711beefdc57605cb96ac3f87dbbae8ded33d86  site/infinity/engine.test.js
 d19cda282d50a0328490bb2508854f852170a8d0a1e140ab5b14346e5b0f8dbe  site/infinity/worker.js
 d3ab05f1e8d205ea8d0487d7eba894d5e401dd2df5a4e62e5287c69168d53f3f  site/infinity/worker.test.js
-c6ff46e61282a8ece70595f2d656a362854883966dbf47ab1a4ec435e05e8635  site/infinity/index.html
+0d078e0ec05d762d2cd1e678990fdb486bd43d01acb94da38f187117be4b0bd4  site/infinity/index.html
