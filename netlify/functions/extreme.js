@@ -4,6 +4,7 @@
 'use strict';
 const {createHmac,timingSafeEqual,randomUUID}=require('node:crypto');
 const X=require('../lib/extreme-core.js');
+const P=require('../lib/packs.js');
 const reply=(statusCode,data)=>({statusCode,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'},body:JSON.stringify(data)});
 class PublicError extends Error{constructor(code,message){super(message);this.code=code}}
 const fail=(c,m)=>{throw new PublicError(c,m)};
@@ -110,7 +111,16 @@ exports.handler=async(event)=>{
   return reply(503,{error:'Extreme Intelligence is not configured by the site owner. Local mode remains free. [Preview check: '+why.join('; ')+']'});
  }
  const auth=String(event.headers?.authorization||event.headers?.Authorization||'');
- if(auth.length>2000||!auth.startsWith('Bearer ')||!secretEqual(auth.slice(7),access))return reply(401,{error:'Invalid server access code.'});
+ if(auth.length>2000||!auth.startsWith('Bearer '))return reply(401,{error:'Invalid server access code.'});
+ // The owner code is unmetered. Anything else must be a paid run-pack code (counted in the database).
+ let pack=null;
+ if(!secretEqual(auth.slice(7),access)){
+  const code=P.parseCode(auth.slice(7));
+  if(!code)return reply(401,{error:'Invalid server access code.'});
+  const db=P.database(process.env);
+  if(!db)return reply(503,{error:'Run packs are not available right now. No run was used.'});
+  pack={db,hash:P.hashCode(signing,code),left:null};
+ }
  if(typeof event.body!=='string'||Buffer.byteLength(event.body)>X.LIMIT+1000)return reply(400,{error:'Invalid request size.'});
  try{
   let input;try{input=JSON.parse(event.body)}catch{fail(400,'Invalid JSON.')}
@@ -126,11 +136,34 @@ exports.handler=async(event)=>{
    if(state.model!==model||state.context.web&&state.researchModel!==researchModel)fail(400,'Research configuration changed. Start a new run.');
   }else fail(400,'Unknown research action.');
   const phase=state.next;
-  await execute(state,key);
+  const seq=state.context.web?['research','explore','critique','synthesize']:['explore','critique','synthesize'],step=seq.indexOf(phase);
+  if(pack){
+   // Count the run before any provider call. A continuation can advance each step only once.
+   try{
+    if(input.action==='start'){
+     const r=await pack.db.startRun(pack.hash,state.run,seq.length,P.dailyCap(process.env));
+     if(r?.status==='invalid')fail(401,'Invalid server access code.');
+     if(r?.status==='revoked')fail(403,'This pack was refunded and can no longer be used.');
+     if(r?.status==='empty')fail(402,'This code has no runs left.');
+     if(r?.status==='daily_cap')fail(429,'GENESIS Extreme has reached its capacity for today. Your runs were not used. Please try again tomorrow.');
+     if(r?.status!=='ok')fail(503,'Run packs are temporarily unavailable. No run was used.');
+     pack.left=r.runs_remaining;
+    }else{
+     const r=await pack.db.claim(state.run,pack.hash,step);
+     if(!r?.ok)fail(409,'This research step was already used or does not belong to this code. Start a new run.');
+     pack.left=r.runs_remaining;
+    }
+   }catch(e){if(e instanceof PublicError)throw e;fail(503,'Run packs are temporarily unavailable. No run was used.')}
+  }
+  try{await execute(state,key)}catch(e){
+   // A failed first pass returns the run (limited per code); a failed later pass can be retried.
+   if(pack)try{if(input.action==='start'){if((await pack.db.refund(state.run,pack.hash))?.ok)pack.left+=1}else await pack.db.release(state.run,step)}catch{}
+   throw e;
+  }
   if(state.next==='done'){
    const report=X.report({schema:X.VERSION,model:state.model,researchModel:state.researchModel,created:state.created,webRequested:state.context.web,sharedContext:state.context.shareContext,evidence:state.evidence,explore:state.explore,review:state.review,final:state.final});
-   return reply(200,{phase,report});
+   return reply(200,{phase,report,...(pack?{runsLeft:pack.left}:{})});
   }
-  return reply(200,{phase,session:issue(state,signing)});
+  return reply(200,{phase,session:issue(state,signing),...(pack?{runsLeft:pack.left}:{})});
  }catch(e){return reply(e instanceof PublicError?e.code:500,{error:e instanceof PublicError?e.message:'Extreme research could not complete. No completed discovery was saved.'})}
 };
