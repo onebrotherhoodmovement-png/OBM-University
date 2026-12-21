@@ -16,7 +16,7 @@ async def run_flow(b,label,vp,mobile=False):
     pg.on('console',lambda m:errs.append(m.text) if m.type=='error' and 'accounts.google' not in m.text else None)
     await pg.goto(BASE+'/infinity/v1.2/index.html')
     check(f"{label}: page is indexable (no noindex)",await pg.eval_on_selector("body","()=>!document.querySelector('meta[name=robots]')"))
-    check(f'{label}: planned modules marked planned',await pg.eval_on_selector_all('.kf-planned','e=>e.length===2 && e.every(x=>/PLANNED/.test(x.textContent))'))
+    check(f'{label}: integrated modules marked available',await pg.eval_on_selector_all('.kf-available','e=>e.length===2 && e.every(x=>/AVAILABLE/.test(x.textContent))'))
     await pg.click('[data-example^="How can we create clean"]')
     check(f'{label}: example selects Explore mode',await pg.is_checked('input[value=discover]'))
     await pg.click('#go'); await pg.wait_for_selector('#results:not([hidden])',timeout=120000)

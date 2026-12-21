@@ -200,8 +200,14 @@ $('save').addEventListener('click',()=>{if(!current)return;
  // Same goal AND same settings replaces; a different level/format/size is kept as its own plan.
  const same=x=>x.goal===entry.goal&&JSON.stringify(x.settings)===JSON.stringify(entry.settings);
  saved=[entry,...saved.filter(x=>!same(x))].slice(0,20);status(persist()?'Saved on this device with your settings.':'Could not save: browser storage is unavailable.');renderSaved()});
-$('export').addEventListener('click',()=>{if(!current)return;const out=REG.exportPlan({goal:current.goal,mode:current.mode,level:current.level,format:current.format,limit:current.limit,fast:current.fast,plan:{disciplines:current.plan.disciplines,constraints:current.plan.constraints},roadmap:current.roadmap,discovery:current.mode==='discover'?current.discovery:null,catalogRevision:current.catalogRevision});
+function exportCurrent(){return REG.exportPlan({goal:current.goal,mode:current.mode,level:current.level,format:current.format,limit:current.limit,fast:current.fast,plan:{disciplines:current.plan.disciplines,constraints:current.plan.constraints},roadmap:current.roadmap,discovery:current.mode==='discover'?current.discovery:null,catalogRevision:current.catalogRevision})}
+$('export').addEventListener('click',()=>{if(!current)return;const out=exportCurrent();
  const b=new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='obm-infinity-plan.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+$('send-genesis').addEventListener('click',()=>{if(!current)return;
+ try{const result=REG.get('genesis').run(exportCurrent(),sessionStorage);
+ if(!result.ok)throw Error(result.message);
+ window.location.assign('../../genesis/?from=knowledgefusion#workspace');}
+ catch(e){status('Unable to transfer plan directly: '+e.message+' Use Export (JSON) and import it in GENESIS.');}});
 const LABEL={level:{beginner:'Starting out',intermediate:'Some experience',advanced:'Advanced topics'},format:{all:'All formats',structured:'Courses, paths & modules',lessons:'Lessons & lectures',listen:'All formats · prefer audio',audio:'Explicit audio listings only'},mode:{learn:'Learn',discover:'Explore a problem'}};
 const settingsText=st=>st?`${LABEL.mode[st.mode]} · ${LABEL.level[st.level]} · ${LABEL.format[st.format]} · ${st.limit} items${st.fast?' · Fast mode':''}`:'Settings were not recorded';
 function renderSaved(){
@@ -225,7 +231,7 @@ async function openSaved(s){
 }
 $('resave').addEventListener('click',()=>{if(!current)return;$('resave').hidden=true;const c=current;runSearch({goal:c.goal,mode:c.mode,level:c.level,format:c.format,limit:c.limit,fast:c.fast})});
 renderSaved();
-// ---------- planned modules (honest status) ----------
-$('future').innerHTML=REG.list().map(m=>`<article class="fusion-panel kf-planned"><p class="overline">${esc(m.name.toUpperCase())} · <span class="kf-badge">${esc(m.status.toUpperCase())}</span></p><h3>${esc(m.name)}</h3><p class="muted">${esc(m.summary)}</p></article>`).join('');
+// ---------- integrated local modules (honest status) ----------
+$('future').innerHTML=REG.list().map(m=>`<article class="fusion-panel kf-available"><p class="overline">${esc(m.name.toUpperCase())} · <span class="kf-badge">${esc(m.status.toUpperCase())}</span></p><h3>${esc(m.name)}</h3><p class="muted">${esc(m.summary)}</p><a class="button outline" href="../../genesis/">Open GENESIS →</a></article>`).join('');
 window.addEventListener('pagehide',()=>{speech.stop();terminate()});
 })();

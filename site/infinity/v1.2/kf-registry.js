@@ -1,12 +1,15 @@
-/* OBM INFINITY V1.2 · Extension registry.
-   Reserved extension points for future systems. Both are PLANNED ONLY: no functionality exists, and they must not be presented as working.
-   A module may only move to status "available" once it has a real implementation and passing tests. */
+/* OBM INFINITY V1.2.2 · Integration registry for the MindFusion-powered GENESIS V2.0 review package. */
 (function(root){'use strict';
 const KF=root.KF=root.KF||{};
-const unavailable=name=>()=>({ok:false,status:'planned',message:name+' is planned and not yet built. Nothing here is functional.'});
+const Bridge=typeof module==='object'&&module.exports?require('./kf-genesis-bridge.js'):root.OBMPlanBridge;
+function handoff(plan,storage){
+ try{if(!plan||!storage)throw Error('A completed KnowledgeFusion plan and same-tab browser storage are required.');
+ const sent=Bridge.write(storage,plan);return {ok:true,status:'available',goal:sent.goal,schema:sent.schema};}
+ catch(e){return {ok:false,status:'available',message:e.message};}
+}
 const modules={
- mindfusion:{id:'mindfusion',name:'OBM MindFusion',status:'planned',summary:'Planned: combining learning, notes and reasoning across a learner’s own work. Not built.',run:unavailable('OBM MindFusion')},
- genesis:{id:'genesis',name:'OBM GENESIS',status:'planned',summary:'Planned: turning validated ideas into projects and products. Not built.',run:unavailable('OBM GENESIS')}
+ mindfusion:{id:'mindfusion',name:'OBM MindFusion',status:'available',summary:'Local, rule-based research reasoning inside GENESIS. Combines imported disciplines with your own observations; not a scientific validator.',run:handoff},
+ genesis:{id:'genesis',name:'OBM GENESIS',status:'available',summary:'Import a learning plan into the five invention engines and discovery archive. Research proposals are speculative until properly evaluated.',run:handoff}
 };
 // Versioned export so a future module can consume today’s plans without changing them.
 const PLAN_SCHEMA='kf-plan-v1';

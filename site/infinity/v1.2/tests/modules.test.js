@@ -129,9 +129,9 @@ test('discovery: unknown problem gets the generic framework and says so',()=>{
  assert.equal(d.guide.curated,false);assert.ok(d.questions.length>=4);assert.equal(d.separation.reference,0);assert.equal(d.separation.validated,0);
 });
 // ---- Registry ----
-test('registry: MindFusion and GENESIS are planned only and cannot run',()=>{
- for(const id of ['mindfusion','genesis']){const m=REG.get(id);assert.equal(m.status,'planned');const r=m.run();assert.equal(r.ok,false);assert.match(r.message,/not yet built/)}
- assert.ok(REG.list().every(m=>m.status==='planned'));
+test('registry: MindFusion and GENESIS are available via the explicit plan handoff',()=>{
+ for(const id of ['mindfusion','genesis']){const m=REG.get(id);assert.equal(m.status,'available');const r=m.run();assert.equal(r.ok,false);assert.match(r.message,/completed KnowledgeFusion plan/)}
+ assert.ok(REG.list().every(m=>m.status==='available'));
 });
 test('registry: exported plan has a versioned schema and a not-validated notice',()=>{
  const plan=DF.analyze(WATER),roadmap=RM.build(plan,[rec({title:'Introduction'})],{}),disc=DISC.explore(WATER,plan);
