@@ -68,12 +68,7 @@ async function provider(key,payload){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),42000);
  try{
   const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},signal:controller.signal,body:JSON.stringify(payload)});
-  if(!response.ok){
-   /* TEMPORARY preview diagnostic: HTTP status plus the provider's short error type/code only (never its message, which can echo key fragments). Remove before production. */
-   let tag='HTTP '+response.status;
-   try{const j=JSON.parse(await response.text());const s=v=>typeof v==='string'?v.replace(/[^A-Za-z0-9_.-]/g,'').slice(0,60):'';const t=s(j?.error?.type),c=s(j?.error?.code),p=s(j?.error?.param);tag+=(t?' type='+t:'')+(c?' code='+c:'')+(p?' param='+p:'')}catch{}
-   fail(502,'AI provider rejected this stage. Check the project, model compatibility, usage limits and billing. [Preview check: '+tag+']');
-  }
+  if(!response.ok)fail(502,'AI provider rejected this stage. Check the project, model compatibility, usage limits and billing.');
   const raw=await response.text();if(Buffer.byteLength(raw)>750000)fail(502,'AI provider response exceeded the size limit.');
   try{return JSON.parse(raw)}catch{fail(502,'AI provider returned an unreadable response.')}
  }catch(e){if(e instanceof PublicError)throw e;fail(502,'AI stage timed out or was unavailable. No automatic retry was made.')}finally{clearTimeout(timer)}
@@ -101,15 +96,7 @@ async function execute(state,key){
 exports.handler=async(event)=>{
  if(event.httpMethod!=='POST')return reply(405,{error:'POST required.'});
  const access=process.env.GENESIS_ACCESS_TOKEN,key=process.env.OPENAI_API_KEY,signing=process.env.GENESIS_EXTREME_SIGNING_KEY,model=process.env.GENESIS_EXTREME_MODEL,researchModel=process.env.GENESIS_RESEARCH_MODEL||'';
- if(!key||!access||access.length<20||!signing||signing.length<32||signing===access||signing===key||!model){
-  /* TEMPORARY preview diagnostic: names the failing setting, never a value. Remove before production. */
-  const why=[];
-  if(!key)why.push('OPENAI_API_KEY is missing');
-  if(!access)why.push('GENESIS_ACCESS_TOKEN is missing');else if(access.length<20)why.push('GENESIS_ACCESS_TOKEN is shorter than 20 characters');
-  if(!signing)why.push('GENESIS_EXTREME_SIGNING_KEY is missing');else{if(signing.length<32)why.push('GENESIS_EXTREME_SIGNING_KEY is shorter than 32 characters');if(access&&signing===access)why.push('GENESIS_EXTREME_SIGNING_KEY is identical to GENESIS_ACCESS_TOKEN');if(key&&signing===key)why.push('GENESIS_EXTREME_SIGNING_KEY is identical to OPENAI_API_KEY');}
-  if(!model)why.push('GENESIS_EXTREME_MODEL is missing');
-  return reply(503,{error:'Extreme Intelligence is not configured by the site owner. Local mode remains free. [Preview check: '+why.join('; ')+']'});
- }
+ if(!key||!access||access.length<20||!signing||signing.length<32||signing===access||signing===key||!model)return reply(503,{error:'Extreme Intelligence is not configured by the site owner. Local mode remains free.'});
  const auth=String(event.headers?.authorization||event.headers?.Authorization||'');
  if(auth.length>2000||!auth.startsWith('Bearer '))return reply(401,{error:'Invalid server access code.'});
  // The owner code is unmetered. Anything else must be a paid run-pack code (counted in the database).
