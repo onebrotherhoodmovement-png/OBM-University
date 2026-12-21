@@ -11,7 +11,17 @@ const make=(deps={})=>async(event)=>{
  const signing=env.GENESIS_EXTREME_SIGNING_KEY;
  const ready=env.GENESIS_PACKS_ENABLED==='1'&&!!(env.SQUARE_ACCESS_TOKEN&&env.SQUARE_LOCATION_ID&&env.SQUARE_WEBHOOK_SIGNATURE_KEY&&env.SQUARE_WEBHOOK_URL&&env.RESEND_API_KEY&&env.GENESIS_PACK_FROM&&signing&&signing.length>=32&&P.database(env,fetchImpl));
  // The Settings page asks this to decide whether to show the Buy button. No secrets, no side effects.
- if(event.httpMethod==='GET')return reply(200,{enabled:ready,runs:P.PACK.runs,price:'$'+(P.PACK.cents/100)});
+ if(event.httpMethod==='GET'){
+  const out={enabled:ready,runs:P.PACK.runs,price:'$'+(P.PACK.cents/100)};
+  // TEMPORARY preview-only diagnostic: names of missing settings, never values. Remove before production.
+  if(!ready&&/\.netlify\.app$/i.test(String((event.headers&&(event.headers.host||event.headers.Host))||''))){
+   const miss=['GENESIS_PACKS_ENABLED','SQUARE_ACCESS_TOKEN','SQUARE_LOCATION_ID','SQUARE_WEBHOOK_SIGNATURE_KEY','SQUARE_WEBHOOK_URL','RESEND_API_KEY','GENESIS_PACK_FROM'].filter(k=>k==='GENESIS_PACKS_ENABLED'?env[k]!=='1':!env[k]);
+   if(!(signing&&signing.length>=32))miss.push('GENESIS_EXTREME_SIGNING_KEY');
+   if(!P.database(env,fetchImpl))miss.push('SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY (missing or wrong format)');
+   out.missing=miss;
+  }
+  return reply(200,out);
+ }
  if(event.httpMethod!=='POST')return reply(405,{error:'POST required.'});
  if(env.GENESIS_PACKS_ENABLED!=='1')return reply(503,{error:'Run packs are not on sale yet.'});
  if(!ready)return reply(503,{error:'Run packs are not available right now. Nothing was charged.'});
