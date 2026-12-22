@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeUsajobs, dedupeJobs, searchProviders, closingInstant, safeHttpsUrl, PAGE_SIZE } from '../lib/jobs-core.mjs';
+import { scheduleText, normalizeUsajobs, dedupeJobs, searchProviders, closingInstant, safeHttpsUrl, PAGE_SIZE } from '../lib/jobs-core.mjs';
 import { createHandler } from '../functions/jobs.mjs';
 import { createRateLimiter, createCache, createBudget } from '../lib/limits.mjs';
 import { audit } from '../lib/audit.mjs';
@@ -180,4 +180,14 @@ test('public registry exposes no secrets and states which providers are configur
   assert.equal(publicRegistry(KEYED)[0].configured, true);
   assert.ok(!JSON.stringify(publicRegistry(KEYED)).includes('TEST-secret-key'));
   for (const p of PROVIDERS) { assert.match(p.termsUrl, /^https:\/\//); assert.ok(p.allowedHosts.length); }
+});
+
+test('schedule text: name, code fallback, string, and nothing invented', () => {
+  assert.equal(scheduleText([{ Name: 'Full Time', Code: '1' }]), 'Full Time');
+  assert.equal(scheduleText([{ Code: '2' }]), 'Part-time');
+  assert.equal(scheduleText([{ Name: 'Full-time' }, { Name: 'Full-time' }]), 'Full-time');
+  assert.equal(scheduleText('Part-time'), 'Part-time');
+  assert.equal(scheduleText([{ Code: '99' }]), '');
+  assert.equal(scheduleText(undefined), '');
+  assert.equal(scheduleText([]), '');
 });

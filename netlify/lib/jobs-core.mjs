@@ -20,6 +20,18 @@ export function safeHttpsUrl(value, allowedHosts) {
 
 // Returns the instant a posting stops accepting applications, or null if unknown/invalid.
 // A bare date (no time) is treated as open through the end of that day.
+// OPM schedule codes (USAJOBS Search API reference). Used only when a listing gives a code without a name.
+const SCHEDULE_CODES = { 1: 'Full-time', 2: 'Part-time', 3: 'Shift work', 4: 'Intermittent', 5: 'Job sharing', 6: 'Multiple schedules' };
+export function scheduleText(value) {
+  const items = (Array.isArray(value) ? value : value ? [value] : []).slice(0, 3);
+  const names = [];
+  for (const it of items) {
+    const name = typeof it === 'string' ? txt(it) : txt(it && it.Name) || SCHEDULE_CODES[Number(it && it.Code)] || '';
+    if (name && !names.includes(name)) names.push(name);
+  }
+  return names.join(', ');
+}
+
 export function closingInstant(value) {
   const s = txt(value, 50);
   if (!s) return null;
@@ -75,7 +87,7 @@ export function normalizeUsajobs(items, { now = new Date(), remoteRequested = fa
       // USAJOBS does not return a remote flag in the result. Only say "remote" when the
       // search itself asked USAJOBS for remote jobs; otherwise it is unknown.
       remote: remoteRequested ? 'remote-filter' : 'unknown',
-      schedule: txt(d.PositionSchedule && d.PositionSchedule[0] && d.PositionSchedule[0].Name),
+      schedule: scheduleText(d.PositionSchedule),
       // Pay is passed through exactly as supplied. Nothing is estimated or inferred.
       salaryMin: txt(pay && pay.MinimumRange, 30),
       salaryMax: txt(pay && pay.MaximumRange, 30),
