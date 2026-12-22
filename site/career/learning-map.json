@@ -1,0 +1,613 @@
+{
+ "format": 1,
+ "note": "Read-only snapshot of course links already listed in the OBM University catalog. Courses are taught by their providers, not by OBM. Certificate costs are set by each provider.",
+ "builtOn": "2026-12-22",
+ "source": {
+  "name": "OBM University catalog",
+  "manifestVersion": "2.17",
+  "catalogRevision": "e776d32797f04bab79cafee2b0270037b61d68d9da122f15572f2b8991e94cfa",
+  "freeCoursesScanned": 28904
+ },
+ "paths": {
+  "IT support": [
+   {
+    "title": "AI Powered Cybersecurity Fundamentals",
+    "provider": "Alison",
+    "url": "https://alison.com/course/ai-powered-cybersecurity-fundamentals",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Basics of Computer Networking",
+    "provider": "Alison",
+    "url": "https://alison.com/course/basics-of-computer-networking",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Ccna 200 301 Full Course Cisco Networking Fundamentals Labs and Exam Prep",
+    "provider": "Cursa",
+    "url": "https://cursa.app/en/free-course/ccna-200-301-full-course-cisco-networking-fundamentals-labs-and-exam-prep-fcfa",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "CIT-002: Introduction to Information Technology",
+    "provider": "SWAYAM (IGNOU)",
+    "url": "https://learn.swayam2.ac.in/uniquecourse/nou21_cs03",
+    "time": "12 weeks",
+    "credentialCost": "paid",
+    "credentialNote": "Certificate costs extra"
+   },
+   {
+    "title": "Computer Basics",
+    "provider": "LearnFree (formerly GCFGlobal)",
+    "url": "https://www.learnfree.org/series/computer-basics",
+    "time": "Self-paced",
+    "credentialCost": "unknown",
+    "credentialNote": "Certificate cost not confirmed"
+   },
+   {
+    "title": "Computer Basics Course",
+    "provider": "Cursa",
+    "url": "https://cursa.app/en/free-course/computer-basics-course-cddh",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   }
+  ],
+  "Software development": [
+   {
+    "title": "Web Development Foundations HTML CSS Git and Command Line",
+    "provider": "Cursa",
+    "url": "https://cursa.app/en/free-course/web-development-foundations-html-css-git-and-command-line-fddb",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "A Gentle Introduction to Programming Using Python",
+    "provider": "MIT OpenCourseWare",
+    "url": "https://ocw.mit.edu/courses/6-189-a-gentle-introduction-to-programming-using-python-january-iap-2008/",
+    "time": "Self-paced",
+    "credentialCost": "none",
+    "credentialNote": "No certificate offered"
+   },
+   {
+    "title": "An Introduction to Java Programming",
+    "provider": "Alison",
+    "url": "https://alison.com/course/an-introduction-to-java-programming",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Basic Python Programming and its Application in Finance",
+    "provider": "SWAYAM (IIM Bangalore)",
+    "url": "https://learn.swayam2.ac.in/uniquecourse/imb25_mg208",
+    "time": "6 weeks",
+    "credentialCost": "paid",
+    "credentialNote": "Certificate costs extra"
+   },
+   {
+    "title": "Basics and Structure of Java Programming",
+    "provider": "Alison",
+    "url": "https://alison.com/course/basics-and-structure-of-java-programming",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Build web pages with HTML and CSS for beginners",
+    "provider": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/training/paths/build-web-pages-html-css-for-beginners/",
+    "time": "1h 21m",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   }
+  ],
+  "Logistics & warehouse": [
+   {
+    "title": "IS-52: Introduction to Disaster Logistics and Supply Chain Management",
+    "provider": "FEMA Emergency Management Institute",
+    "url": "https://training.fema.gov/programs/independent-study/courseoverview.aspx?code=IS-52&lang=",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "An Introduction to Supply Chain Management",
+    "provider": "Alison",
+    "url": "https://alison.com/course/an-introduction-to-supply-chain-management",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Applied Operations Management Inventory Models Revised",
+    "provider": "Alison",
+    "url": "https://alison.com/course/applied-operations-management-inventory-models-revised",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Fundamentals of Supply Chain",
+    "provider": "Cursa",
+    "url": "https://cursa.app/en/free-course/fundamentals-of-supply-chain-ciib",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Introduction to operations management",
+    "provider": "OpenLearn",
+    "url": "https://www.open.edu/openlearn/money-business/business-strategy-studies/introduction-operations-management/content-section-0?active-tab=description-tab",
+    "time": "6 hours · self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Introduction to Supply Chain Management",
+    "provider": "Saylor University",
+    "url": "https://learn.saylor.org/course/prdv304",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   }
+  ],
+  "Office administration": [
+   {
+    "title": "Business Communication Fundamentals of Business Writing Revised",
+    "provider": "Alison",
+    "url": "https://alison.com/course/business-communication-fundamentals-of-business-writing-revised",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Diploma in Microsoft Excel for Beginners and Experts",
+    "provider": "Alison",
+    "url": "https://alison.com/course/diploma-in-microsoft-excel-for-beginners-and-experts",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Introduction to Microsoft Excel",
+    "provider": "LearnFree (formerly GCFGlobal)",
+    "url": "https://www.learnfree.org/series/introduction-to-microsoft-excel",
+    "time": "Self-paced",
+    "credentialCost": "unknown",
+    "credentialNote": "Certificate cost not confirmed"
+   },
+   {
+    "title": "Microsoft Excel for Beginners",
+    "provider": "Cursa",
+    "url": "https://cursa.app/en/free-course/microsoft-excel-for-beginners-ebji",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Business Applications in Microsoft Excel",
+    "provider": "Cursa",
+    "url": "https://cursa.app/en/free-course/business-applications-in-microsoft-excel-eabh",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Creating Basic Formulas in Excel",
+    "provider": "MindLuster",
+    "url": "https://www.mindluster.com/certificate/12729/Creating-basic-formulas-in-excel-video",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   }
+  ],
+  "Customer support": [
+   {
+    "title": "Adult Basic Education Everyday Communication Skills Foundation",
+    "provider": "Alison",
+    "url": "https://alison.com/course/adult-basic-education-everyday-communication-skills-foundation",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Beginner Communication Skills",
+    "provider": "Alison",
+    "url": "https://alison.com/course/beginner-communication-skills",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Call Center Customer Service Training",
+    "provider": "Cursa",
+    "url": "https://cursa.app/en/free-course/call-center-customer-service-training-djic",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Customer Service Incident Management Basics",
+    "provider": "Salesforce Trailhead",
+    "url": "https://trailhead.salesforce.com/content/learn/modules/customer-service-incident-management-basics",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "IT Customer Support Basics",
+    "provider": "Cisco Networking Academy",
+    "url": "https://www.netacad.com/courses/it-customer-support-basics?courseLang=en-US",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Adapt Your Professional Writing for Persuasion",
+    "provider": "OpenClassrooms",
+    "url": "https://openclassrooms.edu/en/courses/9113921-adapt-your-professional-writing-for-persuasion",
+    "time": "Self-paced",
+    "credentialCost": "unknown",
+    "credentialNote": "Certificate cost not confirmed"
+   }
+  ],
+  "Skilled trades": [
+   {
+    "title": "Carpentry Introduction to Construction Methods Revised",
+    "provider": "Alison",
+    "url": "https://alison.com/course/carpentry-introduction-to-construction-methods-revised",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Introduction To Mechanical Micro Machining",
+    "provider": "NPTEL (IITs & IISc)",
+    "url": "https://nptel.ac.in/courses/112105231",
+    "time": "12 weeks",
+    "credentialCost": "paid",
+    "credentialNote": "Certificate costs extra"
+   },
+   {
+    "title": "A Comprehensive Guide to Construction Safety",
+    "provider": "Alison",
+    "url": "https://alison.com/course/a-comprehensive-guide-to-construction-safety",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Basic construction materials",
+    "provider": "NPTEL (IITs & IISc)",
+    "url": "https://nptel.ac.in/courses/105106206",
+    "time": "12 weeks",
+    "credentialCost": "paid",
+    "credentialNote": "Certificate costs extra"
+   },
+   {
+    "title": "Basic Electrical Circuits",
+    "provider": "NPTEL",
+    "url": "https://nptel.ac.in/courses/108106172",
+    "time": "11 weeks, 138 lessons",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Basic Electrical Technology",
+    "provider": "NPTEL",
+    "url": "https://nptel.ac.in/courses/108105053",
+    "time": "44 lessons",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   }
+  ],
+  "Accounting & bookkeeping": [
+   {
+    "title": "Introduction to bookkeeping and accounting",
+    "provider": "OpenLearn",
+    "url": "https://www.open.edu/openlearn/money-business/introduction-bookkeeping-and-accounting/content-section-0?active-tab=description-tab",
+    "time": "8 hours · self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Introduction to Bookkeeping and Accounting Methods",
+    "provider": "Alison",
+    "url": "https://alison.com/course/introduction-to-bookkeeping-and-accounting-methods",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Introduction to Payroll Accounting",
+    "provider": "Alison",
+    "url": "https://alison.com/course/introduction-to-payroll-accounting",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Nonprofit Financial Stewardship Webinar Introduction Accounting and Financial Statements",
+    "provider": "Harvard Online",
+    "url": "https://pll.harvard.edu/course/nonprofit-financial-stewardship-webinar-introduction-accounting-and-financial-statements",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Accounting Basics Tutorial",
+    "provider": "Cursa",
+    "url": "https://cursa.app/en/free-course/accounting-basics-tutorial-chgj",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Accounting for Beginners",
+    "provider": "Cursa",
+    "url": "https://cursa.app/en/free-course/accounting-for-beginners-bcfh",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   }
+  ],
+  "Healthcare support": [
+   {
+    "title": "Diploma in First Aid and CPR Essentials for Lifeguards",
+    "provider": "Alison",
+    "url": "https://alison.com/course/diploma-in-first-aid-and-cpr-essentials-for-lifeguards",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Diploma in Nursing Assistant Fundamentals and Patient Care",
+    "provider": "Alison",
+    "url": "https://alison.com/course/diploma-in-nursing-assistant-fundamentals-and-patient-care",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "An introduction to digital simulation in healthcare",
+    "provider": "OpenLearn",
+    "url": "https://www.open.edu/openlearn/health-sports-psychology/an-introduction-digital-simulation-healthcare/content-section-0?active-tab=description-tab",
+    "time": "4 hours · self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Certified Nursing Assistant (CNA) Essentials",
+    "provider": "Great Learning Academy",
+    "url": "https://www.mygreatlearning.com/academy/learn-for-free/courses/certified-nursing-assistant-cna-essentials",
+    "time": "3.68 hrs",
+    "credentialCost": "paid",
+    "credentialNote": "Certificate costs extra"
+   },
+   {
+    "title": "Data Science in Health Care Basic Statistical Analysis",
+    "provider": "IBM Cognitive Class",
+    "url": "https://cognitiveclass.ai/courses/data-science-in-health-care-basic-statistical-analysis",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Development of Competences in Health Care for Older Persons: ACAPEM ‒ Basic Level",
+    "provider": "PAHO Virtual Campus for Public Health (WHO/UN)",
+    "url": "https://campus.paho.org/en/course/ACAPEM-Basic-Level",
+    "time": "Self-paced; duration on provider page",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   }
+  ],
+  "Graphic design & media": [
+   {
+    "title": "Canva Video Editing for Beginners Zero to Hero",
+    "provider": "Cursa",
+    "url": "https://cursa.app/en/free-course/canva-video-editing-for-beginners-zero-to-hero-fdjj",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Intro to Graphic Design with Photoshop",
+    "provider": "Great Learning Academy",
+    "url": "https://www.mygreatlearning.com/academy/learn-for-free/courses/intro-to-graphic-design-with-photoshop",
+    "time": "1.5 hrs",
+    "credentialCost": "paid",
+    "credentialNote": "Certificate costs extra"
+   },
+   {
+    "title": "Adobe Illustrator for Beginners",
+    "provider": "Cursa",
+    "url": "https://cursa.app/en/free-course/adobe-illustrator-for-beginners-cbcd",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Adobe Photoshop Cs6 Essential Tools Revised",
+    "provider": "Alison",
+    "url": "https://alison.com/course/adobe-photoshop-cs6-essential-tools-revised",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Adobe Photoshop for Beginners",
+    "provider": "Alison",
+    "url": "https://alison.com/course/adobe-photoshop-for-beginners",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Basic Concepts of Film & Video Editing",
+    "provider": "SWAYAM (CEC)",
+    "url": "https://learn.swayam2.ac.in/uniquecourse/cec21_ge17",
+    "time": "8 weeks",
+    "credentialCost": "paid",
+    "credentialNote": "Certificate costs extra"
+   }
+  ],
+  "Project coordination": [
+   {
+    "title": "Scrum Master Agile Leadership Essentials",
+    "provider": "Alison",
+    "url": "https://alison.com/course/scrum-master-agile-leadership-essentials",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Agile Project Management Essentials from Principles to Practice",
+    "provider": "Alison",
+    "url": "https://alison.com/course/agile-project-management-essentials-from-principles-to-practice",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Agile Scrum Foundations Course",
+    "provider": "Simplilearn SkillUp",
+    "url": "https://www.simplilearn.com/free-agile-scrum-foundations-course-skillup",
+    "time": "Self-paced / 90-day access",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Introduction to Agile Development and Scrum",
+    "provider": "IBM Cognitive Class",
+    "url": "https://cognitiveclass.ai/courses/introduction-to-agile-development-and-scrum",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Learn About Agile Project Management and Scrum",
+    "provider": "OpenClassrooms",
+    "url": "https://openclassrooms.edu/en/courses/4544621-learn-about-agile-project-management-and-scrum",
+    "time": "Self-paced",
+    "credentialCost": "unknown",
+    "credentialNote": "Certificate cost not confirmed"
+   },
+   {
+    "title": "Agile Project Management",
+    "provider": "HP LIFE",
+    "url": "https://www.life-global.org/course/380-agile-project-management",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   }
+  ],
+  "Education support": [
+   {
+    "title": "Teaching Assistant Fundamentals",
+    "provider": "Alison",
+    "url": "https://alison.com/course/teaching-assistant-fundamentals",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "An Introduction to New Thinking for Your Classroom",
+    "provider": "Alison",
+    "url": "https://alison.com/course/an-introduction-to-new-thinking-for-your-classroom",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Foundation of Curriculum Planning",
+    "provider": "SWAYAM (INI)",
+    "url": "https://learn.swayam2.ac.in/uniquecourse/ini25_ed01",
+    "time": "12 weeks",
+    "credentialCost": "paid",
+    "credentialNote": "Certificate costs extra"
+   },
+   {
+    "title": "Get tips and tricks for teaching MS-900 Microsoft 365 Fundamentals",
+    "provider": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/training/modules/get-tips-tricks-for-teach-ms-900-microsoft-365-fundamentals/",
+    "time": "28 min",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Get tips and tricks for teaching PL-900 Microsoft Power-platform Fundamentals",
+    "provider": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/training/modules/get-tips-tricks-teach-pl-900-microsoft-power-platform-fundamentals/",
+    "time": "44 min",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Introduction Data Wise Collaborative Process Improve Learning Teaching",
+    "provider": "Harvard Online",
+    "url": "https://pll.harvard.edu/course/introduction-data-wise-collaborative-process-improve-learning-teaching",
+    "time": "Self-paced",
+    "credentialCost": "varies",
+    "credentialNote": "Certificate cost varies by provider"
+   }
+  ],
+  "Data analysis": [
+   {
+    "title": "Excel and Power BI Data Analysis Fundamentals Excel Power Query Pivottables Dax",
+    "provider": "Cursa",
+    "url": "https://cursa.app/en/free-course/excel-and-power-bi-data-analysis-fundamentals-excel-power-query-pivottables-dax-fdgb",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Introduction to Data Analytics Using Microsoft Power BI",
+    "provider": "Alison",
+    "url": "https://alison.com/course/introduction-to-data-analytics-using-microsoft-power-bi",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Banking Fundamentals of Data Analysis with Pandas",
+    "provider": "IBM Cognitive Class",
+    "url": "https://cognitiveclass.ai/courses/banking-fundamentals-of-data-analysis-with-pandas",
+    "time": "Self-paced",
+    "credentialCost": "free",
+    "credentialNote": "Certificate or badge: free"
+   },
+   {
+    "title": "Basics of Data Analysis with Excel",
+    "provider": "Alison",
+    "url": "https://alison.com/course/basics-of-data-analysis-with-excel",
+    "time": "Self-paced",
+    "credentialCost": "free-plus-paid",
+    "credentialNote": "Free certificate; paid options also exist"
+   },
+   {
+    "title": "Data Analysis Basic Probability and Statistics",
+    "provider": "Harvard Online",
+    "url": "https://pll.harvard.edu/course/data-analysis-basic-probability-and-statistics",
+    "time": "Self-paced",
+    "credentialCost": "varies",
+    "credentialNote": "Certificate cost varies by provider"
+   },
+   {
+    "title": "Data Analytics and Visualization with MS Power BI",
+    "provider": "SWAYAM (IIM Bangalore)",
+    "url": "https://learn.swayam2.ac.in/uniquecourse/imb25_mg218",
+    "time": "6 weeks",
+    "credentialCost": "paid",
+    "credentialNote": "Certificate costs extra"
+   }
+  ]
+ }
+}

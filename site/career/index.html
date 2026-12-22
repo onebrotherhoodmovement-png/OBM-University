@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09162c">
+<title>OBM Career Center | Your future starts here</title>
+<meta name="description" content="Find legitimate job sources, explore career pathways and free learning, build a resume, prepare for interviews and avoid job scams. Free for job seekers.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#home"><span class="logo" aria-hidden="true">OBM</span><span><strong>CAREER CENTER</strong><small>ONE BROTHERHOOD MOVEMENT</small></span></a>
+    <nav aria-label="Primary">
+      <a href="#jobs">JobFinder</a><a href="#match">CareerMatch</a><a href="#ready">CareerReady</a><a href="#tracker">My applications</a><a href="#safety">Stay safe</a>
+    </nav>
+    <a class="button ghost" href="https://obmworld.org/" target="_blank" rel="noopener noreferrer">University <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+  </div>
+</header>
+<main id="main">
+<section class="hero" id="home">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span> FREE FOR EVERY JOB SEEKER</p>
+      <h1>Your future<br><em>starts here.</em></h1>
+      <p class="intro">Find meaningful work, build your skills and take your next step toward independence.</p>
+      <div class="actions"><a class="button" href="#jobs">Find opportunities <span aria-hidden="true">→</span></a><a class="button ghost" href="#match">Explore careers</a></div>
+    </div>
+    <div class="journey">
+      <div class="journey-top"><strong>Your pathway</strong><span class="pill">No fees</span></div>
+      <div class="step"><span class="step-i" aria-hidden="true">01</span><div><strong>Learn</strong><p>Free training through OBM University</p></div></div>
+      <div class="step"><span class="step-i" aria-hidden="true">02</span><div><strong>Prepare</strong><p>Build a résumé and practice interviews</p></div></div>
+      <div class="step"><span class="step-i" aria-hidden="true">03</span><div><strong>Find work</strong><p>Search trusted employment sources</p></div></div>
+    </div>
+  </div>
+</section>
+<div class="wrap quick">
+  <a href="#jobs"><span class="qicon" aria-hidden="true">⌕</span><div><strong>JobFinder</strong><small>Search &amp; apply</small></div><span class="arrow" aria-hidden="true">›</span></a>
+  <a href="#match"><span class="qicon" aria-hidden="true">◇</span><div><strong>CareerMatch</strong><small>Find your direction</small></div><span class="arrow" aria-hidden="true">›</span></a>
+  <a href="#ready"><span class="qicon" aria-hidden="true">▤</span><div><strong>CareerReady</strong><small>Prepare with confidence</small></div><span class="arrow" aria-hidden="true">›</span></a>
+</div>
+
+<section id="jobs" class="wrap section" aria-labelledby="jobs-h">
+  <div class="section-heading"><div><p class="eyebrow">JOBFINDER</p><h2 id="jobs-h">Find your next opportunity.</h2><p>Search current openings from approved sources, or go straight to trusted job portals.</p></div><span class="pill">Free to access</span></div>
+  <div class="panel">
+    <form id="job-form" class="job-form">
+      <label>Job title or keyword<input id="job-keyword" maxlength="100" placeholder="e.g. IT support, logistics"></label>
+      <label>City, state or ZIP<input id="job-location" maxlength="100" placeholder="e.g. Charlotte, NC"></label>
+      <label>Work location<select id="job-remote"><option value="">Any location</option><option value="true">Remote only</option><option value="false">Non-remote only</option></select></label>
+      <button class="button" type="submit">Search openings</button>
+    </form>
+    <p id="job-status" class="status" role="status">Search current U.S. federal openings once the owner connects the live source. The official portals below are available now.</p>
+    <p id="job-sources" class="status small" hidden></p>
+    <div id="job-results" class="result-grid"></div>
+    <div id="pagination" class="actions" hidden><button id="prev-page" class="button ghost" type="button">Previous</button><span id="page-number" aria-live="polite"></span><button id="next-page" class="button ghost" type="button">Next</button></div>
+    <p class="fine-print">An <strong>Opening</strong> is a specific job listed by an approved source, with its closing date. A <strong>Portal</strong> is a link to an official website where you search for yourself; OBM does not claim a particular job is there. Always confirm details on the employer or source page. You apply there, never through OBM.</p>
+  </div>
+  <div class="split-heading"><h3>Explore trusted job portals</h3><label class="compact">Filter portals<select id="portal-filter"><option value="">All portals</option><option value="National">Nationwide</option><option value="North Carolina">North Carolina</option><option value="Apprenticeships">Apprenticeships</option><option value="Career support">Career support</option></select></label></div>
+  <div id="portals" class="cards"></div>
+</section>
+
+<section id="match" class="band" aria-labelledby="match-h">
+  <div class="wrap section">
+    <div class="section-heading"><div><p class="eyebrow">CAREERMATCH</p><h2 id="match-h">Turn your skills into a career path.</h2><p>Select your interests or skills you have practiced in OBM University. We'll suggest directions and free courses to start.</p></div></div>
+    <div class="panel">
+      <fieldset><legend>What are you interested in or good at?</legend><div id="skills" class="skills"></div></fieldset>
+      <div class="actions"><button id="match-button" class="button" type="button">Find career paths</button><button id="match-reset" class="button ghost" type="button">Reset</button></div>
+      <p class="status" id="match-status" role="status">Select one or more skills to get suggestions. These are guidance, not qualification checks.</p>
+    </div>
+    <div id="match-results" class="cards"></div>
+    <p id="course-note" class="fine-print" hidden></p>
+  </div>
+</section>
+
+<section id="ready" class="wrap section" aria-labelledby="ready-h">
+  <div class="section-heading"><div><p class="eyebrow">CAREERREADY</p><h2 id="ready-h">Show employers what you can do.</h2><p>Private, free tools. No account, subscription or AI fees.</p></div></div>
+  <div class="ready-grid">
+    <div class="panel">
+      <h3>Résumé builder</h3>
+      <p class="muted">Your details stay in this tab and are never sent to OBM. Download or print before closing. Do not include sensitive identifiers.</p>
+      <form id="resume-form">
+        <label>Full name<input id="r-name" maxlength="100" required autocomplete="name" placeholder="Your name"></label>
+        <div class="two"><label>Email (optional)<input id="r-email" type="email" maxlength="120" autocomplete="email"></label><label>Phone (optional)<input id="r-phone" type="tel" maxlength="40" autocomplete="tel"></label></div>
+        <label>Target role<input id="r-role" maxlength="100" required placeholder="e.g. Warehouse associate"></label>
+        <label>Professional summary<textarea id="r-summary" maxlength="1200" rows="3" placeholder="Your strengths and goals"></textarea></label>
+        <label>Work experience / volunteer work<textarea id="r-exp" maxlength="3000" rows="5" placeholder="Employer, role, dates&#10;- What you did and the result&#10;- Start each point with a dash"></textarea></label>
+        <label>Education and training<textarea id="r-edu" maxlength="1600" rows="3" placeholder="Include completed OBM University courses where relevant"></textarea></label>
+        <label>Skills<textarea id="r-skills" maxlength="1000" rows="2" placeholder="Technical and interpersonal skills"></textarea></label>
+        <div class="actions"><button class="button" type="submit">Create résumé</button><button class="button ghost" type="button" id="resume-clear">Clear</button></div>
+      </form>
+    </div>
+    <div>
+      <div class="panel preview" id="resume-panel">
+        <h3>Résumé preview</h3>
+        <p id="resume-help" class="muted">Complete the form to generate a printable résumé.</p>
+        <div role="status" aria-live="polite"><ul id="resume-warnings" class="warnings" hidden></ul></div>
+        <article id="resume-preview" class="resume-doc" aria-label="Résumé preview" hidden></article>
+        <div id="resume-actions" class="actions" hidden><button class="button" id="download-resume" type="button">Download .txt</button><button class="button ghost" id="print-resume" type="button">Print / save as PDF</button></div>
+      </div>
+      <div class="panel interview">
+        <h3>Interview practice</h3>
+        <label>Practice topic<select id="interview-topic"><option value="general">General</option><option value="entry">Entry-level</option><option value="behavioral">Behavioral</option><option value="trades">Skilled trades</option><option value="fresh">Gaps and fresh starts</option><option value="ask">Questions to ask the employer</option></select></label>
+        <div aria-live="polite"><p id="question-count" class="eyebrow"></p><h4 id="question"></h4></div>
+        <label>Your practice answer<textarea id="answer" rows="4" placeholder="Write an answer using real examples."></textarea></label>
+        <p id="answer-count" class="muted small">0 words. Aim for 60 to 120 words, about a minute out loud.</p>
+        <div class="actions"><button class="button ghost" id="hint-button" type="button" aria-expanded="false" aria-controls="hint">Show tips</button><button class="button" id="next-question" type="button">Next question →</button></div>
+        <p id="hint" class="hint" hidden></p>
+        <p class="muted small">Practice answers stay in this tab and are not saved or sent anywhere.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tracker" class="band" aria-labelledby="tracker-h">
+  <div class="wrap section">
+    <div class="section-heading"><div><h2 id="tracker-h">My applications</h2><p>Track jobs on this device. Status is self-reported, not synced with employers.</p></div><button class="button ghost" id="clear-tracker" type="button">Clear tracker</button></div>
+    <div class="panel">
+      <form id="tracker-form" class="job-form">
+        <label>Role<input id="t-title" required maxlength="100"></label>
+        <label>Employer<input id="t-employer" required maxlength="100"></label>
+        <label>Application link (optional)<input id="t-url" type="url" maxlength="500" placeholder="https://"></label>
+        <button class="button" type="submit">Add opportunity</button>
+      </form>
+      <p id="tracker-status" class="status" role="status"></p>
+      <div id="tracker-list" class="tracker-list"></div>
+    </div>
+  </div>
+</section>
+
+<section id="safety" class="wrap section safety" aria-labelledby="safety-h">
+  <div>
+    <p class="eyebrow">YOUR SAFETY MATTERS</p>
+    <h2 id="safety-h">Opportunity without exploitation.</h2>
+    <p>OBM does not collect payments, applications, identity documents or résumés. Apply on the linked employer or official source website. A real employer never charges you to get a job.</p>
+    <ul class="plain">
+      <li>Never pay money, buy gift cards, or send cryptocurrency to get a job.</li>
+      <li>Find the employer's official hiring page yourself; do not rely on a link someone sent you.</li>
+      <li>Do not share bank details or ID documents with an unverified recruiter.</li>
+      <li>Confirm requirements, deadlines and pay in writing before accepting.</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <form id="fraud-form">
+      <fieldset><legend>Check an offer: what is happening? <span class="muted small">(nothing you tick is saved or sent)</span></legend><div id="fraud-flags" class="flag-list"></div></fieldset>
+    </form>
+    <div id="fraud-result" class="fraud-result" role="status" aria-live="polite">Tick anything that matches an offer you received.</div>
+    <h3 class="small-h">Report a scam</h3>
+    <ul id="report-links" class="plain"></ul>
+  </div>
+</section>
+
+<section class="wrap ecosystem" aria-label="OBM University">
+  <div><p class="eyebrow">ONE BROTHERHOOD MOVEMENT</p><h2>Free to learn. Free to advance.</h2><p>Continue building your future through OBM University.</p></div>
+  <a class="button" href="https://obmworld.org/#courses" target="_blank" rel="noopener noreferrer">Explore free courses <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+</section>
+</main>
+<footer class="wrap footer"><strong>OBM CAREER CENTER™ · V1.1</strong><span>Your Future Starts Here.</span><a href="#home">Back to top ↑</a></footer>
+</body>
+</html>
