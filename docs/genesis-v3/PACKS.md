@@ -1,6 +1,10 @@
-# GENESIS Extreme run packs (draft, not live)
+# GENESIS Extreme run packs
 
-Status: built and tested locally on branch `genesis-v3-packs` with stubbed Square, Resend and OpenAI. Nothing here has been run against real payments, a real database or real email. Do not merge or enable sales until the go-live checklist below is complete and the owner says "Go live".
+Status: **LIVE on obmworld.org since December 21, 2026** (`GENESIS_PACKS_ENABLED=1` in Netlify Production). Merged to `main` as `24ddd70`.
+
+Go-live record (December 21, 2026): migration applied in the owner's separate pack Supabase project; Square production webhook subscription created (`payment.created`, `payment.updated`, `refund.created`, `refund.updated`); one real $5 purchase made, code email received, Extreme run twice on production, then a full refund issued in Square. After the refund the code was refused with "This pack was refunded and can no longer be used." OpenAI key has a $10 monthly hard limit. Terms, refund and privacy wording is published at `/genesis/terms/` (approved by the owner; not reviewed by a lawyer).
+
+Not yet exercised: Safari, Firefox and screen readers; the daily cap under real load; Netlify function time limits under heavy use.
 
 ## What it does
 
@@ -36,6 +40,8 @@ Status: built and tested locally on branch `genesis-v3-packs` with stubbed Squar
 | Square | Webhook subscription | URL above; events `payment.created`, `payment.updated`, `refund.created`, `refund.updated` |
 | Supabase | Run the migration once | In the project chosen for this |
 
+Use Square production values (`SQUARE_ENVIRONMENT=production`) only in the Production context; branch deploys use sandbox values. Never put variable values in code or docs: Netlify's secrets scan fails the build if a value appears in the repo (`SECRETS_SCAN_OMIT_KEYS` in Netlify is the fix for short non-secret values).
+
 Existing variables stay required: `OPENAI_API_KEY`, `GENESIS_ACCESS_TOKEN`, `GENESIS_EXTREME_SIGNING_KEY`, `GENESIS_EXTREME_MODEL`.
 
 ## Limitations (honest list)
@@ -46,8 +52,11 @@ Existing variables stay required: `OPENAI_API_KEY`, `GENESIS_ACCESS_TOKEN`, `GEN
 - Anyone can ask the site for a Square checkout link; unpaid orders cost nothing but are not rate limited.
 - The email is typed by the buyer. A typo means the code goes to the wrong address; the owner can look up the payment and re-send manually (no admin tool exists yet).
 - Used runs are not recovered by a refund. Runs are not time-limited.
-- Square sandbox behaviour and the live email delivery have not been exercised. The Square token permissions needed are the ones that allow creating payment links and reading orders; Square's error message will say if one is missing.
-- Terms, refund policy and privacy wording have not been written or reviewed; the Settings panel text is a draft for the owner's approval. The database stores the buyer email, the payment id and run counts.
+- The Square token needs permission to create payment links and read orders; Square's error message says if one is missing.
+- Terms, refund policy and privacy wording are published at `/genesis/terms/` and approved by the owner, but not lawyer-reviewed. The database stores the buyer email, the payment id and run counts.
+- If the first AI pass fails, the run is returned at most twice per code; a third failure counts as used.
+- The function does not log why OpenAI rejected a request, so a bad model name or key shows only as "AI provider rejected this stage". Check `GENESIS_EXTREME_MODEL` (retype it; masked values are hard to read) and the key's permissions and limit first.
+- After a refused (refunded) code the page can still show the previous "Runs left" line.
 - This file is not legal or tax advice.
 
 ## Tests
@@ -62,7 +71,7 @@ PACKS_TEST_PSQL="psql -h /tmp/pgtest -p 54329 -U pgtest -d packs_test" node --te
 
 Without `PACKS_TEST_PSQL` the database-backed tests are skipped, not passed.
 
-## Go-live checklist (all need the owner's explicit "Go live")
+## Go-live checklist (completed December 21, 2026; kept as the record and for any future environment)
 
 1. Apply the migration in the chosen Supabase project; set the Netlify variables above.
 2. Square sandbox end-to-end: buy, receive email, run, refund.
