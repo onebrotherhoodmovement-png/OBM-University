@@ -51,5 +51,5 @@ const REPORT_LINKS=[
 {label:'FTC advice: job scams',url:'https://consumer.ftc.gov/articles/job-scams'}
 ];
 // Owner: set this to the address that should receive "Report a problem" emails. While it is empty the email link is hidden.
-const REPORT_EMAIL='';
+const REPORT_EMAIL='Onebrotherhoodmovement@gmail.com';
 if(typeof module!=='undefined')module.exports={PORTALS,SKILLS,PATHS,INTERVIEWS,FRAUD_FLAGS,REPORT_LINKS,REPORT_EMAIL};
