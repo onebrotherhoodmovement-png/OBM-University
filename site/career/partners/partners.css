@@ -1,0 +1,13 @@
+/* Layout polish for the Partner page only. */
+main .band{padding:56px 0 24px}
+main .band + .band{border-top:1px solid #1f3a5f}
+main h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:6px 0 14px}
+main h2{font-size:clamp(20px,3vw,26px);line-height:1.2;margin:0 0 10px}
+main .card{padding:22px}
+main .card h2{font-size:20px}
+main .card p{margin:0;line-height:1.55}
+main .section-heading{margin-bottom:26px}
+main .section-heading p{max-width:68ch;line-height:1.55}
+main .plain{gap:12px;font-size:16px;line-height:1.5;margin-top:4px}
+main .fine-print{margin-top:18px}
+main .button{display:inline-block}
