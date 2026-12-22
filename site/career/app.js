@@ -91,6 +91,9 @@ function reportListingLink(job) {
   return a;
 }
 function renderJobs(jobs) {
+  const note = $('report-note');
+  note.hidden = !(REPORT_EMAIL && jobs.length);
+  note.textContent = REPORT_EMAIL ? 'See something wrong with a listing? Tap "Report a problem" or email ' + REPORT_EMAIL + ' from any email app.' : '';
   $('job-results').replaceChildren(...jobs.map((j) => {
     const card = make('article', 'card');
     const src = j.source ? j.source.name : 'Source';
