@@ -55,3 +55,6 @@ input,select{color-scheme:dark;accent-color:#cbd6e4}
 .join-form-wrap{margin-top:34px;padding-top:26px;border-top:1px solid var(--line);max-width:560px}
 .join-form-wrap h2{font-size:1.5rem;margin-bottom:8px}
 .join-form-wrap>p{color:#c2d0e1;margin-bottom:16px}
+
+/* let the top menu wrap on tablets and small laptops */
+@media(min-width:761px) and (max-width:1200px){.nav-wrap{height:auto;min-height:74px;padding-top:10px;padding-bottom:10px}.nav-wrap nav{flex:1;min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:8px}}
