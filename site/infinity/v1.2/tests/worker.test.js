@@ -6,15 +6,17 @@ const WATER='How can we create clean drinking water without electricity?';
 const params=(g,extra={})=>({q:DF.analyze(g).q,level:'beginner',format:'all',limit:18,...extra});
 test('worker result equals a brute-force V1.1 scan of the whole catalog (index on, index off)',async()=>{
  const manifest=readJson('manifest.json'),templates=readJson('templates.json');
+ const total=manifest.total+manifest.lessonTotal;assert.ok(total>0,'manifest gives a catalog size');
  for(const g of [WATER,'Learn nonviolence and resolve community conflicts']){
-  const q=DF.analyze(g).q,lists={};
-  for(const s of [...manifest.shards,...manifest.lessonShards])for(const row of JSON.parse(fs.readFileSync(path.join(DATA,s.f),'utf8'))){const r=F.rank(F.decode(row,templates),q,{level:'beginner',format:'all'});if(r)F.collect(lists,r)}
+  const q=DF.analyze(g).q,lists={};let rows=0;
+  for(const s of [...manifest.shards,...manifest.lessonShards])for(const row of JSON.parse(fs.readFileSync(path.join(DATA,s.f),'utf8'))){rows++;const r=F.rank(F.decode(row,templates),q,{level:'beginner',format:'all'});if(r)F.collect(lists,r)}
+  assert.equal(rows,total,'manifest total equals the rows actually in the catalog files');
   const want=F.select(lists,18,{format:'all'}).map(r=>r.url+'|'+r.title);
   for(const useIndex of [true,false]){
    const {final}=await runWorker(params(g,{fast:useIndex}));
    assert.equal(final.type,'result');
    assert.equal(JSON.stringify(final.records.map(r=>r.url+'|'+r.title)),JSON.stringify(want),g+' useIndex='+useIndex);
-   assert.equal(final.scanned,188631);assert.equal(final.stats.verified,final.stats.skippedByIndex===0,'verified only when no file was skipped unverified');
+   assert.equal(final.scanned,total);assert.equal(final.stats.verified,final.stats.skippedByIndex===0,'verified only when no file was skipped unverified');
   }
  }
 });
