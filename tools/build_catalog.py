@@ -17,7 +17,7 @@ def load():
             if o.pop('s',None): o['source']=o['url']
             out.append(o)
     return m,out
-norm=lambda t:re.sub(r'[^a-z0-9]+',' ',t.lower()).strip()
+norm=lambda t:re.sub(r'[^a-z0-9]+',' ',t.lower().replace('+',' plus ').replace('#',' sharp ')).strip()
 def classify(r):
     """Strict typing: a training module is a module, not a course. Idempotent; only re-types records filed as 'course'."""
     u=r.get('url') or ''
